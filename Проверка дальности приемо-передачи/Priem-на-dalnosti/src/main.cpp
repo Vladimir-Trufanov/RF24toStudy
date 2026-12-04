@@ -45,6 +45,7 @@ void ViewInfo();
 
 void messageSent(uint8_t *macAddr, uint8_t status) 
 {
+  /*
   Serial.print("ESP_NOW ");
   if(status == 0)
   {
@@ -54,6 +55,7 @@ void messageSent(uint8_t *macAddr, uint8_t status)
   {
     Serial.println("не доставлен");
   }
+  */
 }
 
 void setup() 
@@ -106,6 +108,8 @@ void setup()
   delay(5000);
   Serial.println("Начало прослушивания");      
   radio.begin();                    // инициировали работу nRF24L01
+  radio.setAutoAck(true);           // Ensure autoACK is enabled
+  radio.setRetries(5,15);           // назначили 5 попыток через 1.5 мсек
   radio.setChannel(0x6f);           // установили канал
   radio.openReadingPipe(0, pipeIn); // открыли "трубу" чтения
   radio.startListening();           // начали прослушивать
