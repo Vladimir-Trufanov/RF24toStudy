@@ -1,3 +1,12 @@
+// *********************************************************** RX_time_disp ***
+// *                                                                          *
+// *        По количеству принимаемых сообщений определить дальность передачи *
+// *                       данных между NRF24L01 и NRF24L01+PA+LNA - приемник *
+// *                                                                          *
+// * v2.0.0, 04.12.2026                            Автор:       Труфанов В.Е. *
+// * Copyright © 2026 tve                          Дата создания:  04.12.2026 *
+// ****************************************************************************
+
 #include <ESP8266WiFi.h>
 #include <espnow.h>
 /*
@@ -22,9 +31,11 @@ RF24 radio(5,15);         // указали номера выводов nRF24L01
 // Для NodeMCU-32S
 // RF24 radio(22,5);      // указали номера выводов nRF24L01: CE и CSN
 
-byte address[][6] = {"1Node", "2Node", "3Node", "4Node", "5Node", "6Node"}; //возможные номера труб
-byte pipeNo, gotByte;
+// Устанавливаем адрес "трубы" 
+// const uint32_t pipe = (uint32_t)0x7878787878; 
+byte pipe[6] = {"truba"}; 
 
+byte pipeNo, gotByte;
 
 void messageSent(uint8_t *macAddr, uint8_t status) 
 {
@@ -41,13 +52,9 @@ void messageSent(uint8_t *macAddr, uint8_t status)
   */
 }
 
-
-
 void setup() 
 {
   Serial.begin(115200);
-
-
   // Инициализируем ESPNow
   /*
   Возвращаемое значение esp_now_init() показывает, завершился ли процесс без ошибок.
@@ -87,58 +94,53 @@ void setup()
   esp_now_register_send_cb(messageSent);  
   yield(); 
 
-  radio.begin();            // активировать модуль
-  radio.setAutoAck(0);      // режим подтверждения приёма, 1 вкл 0 выкл
-  radio.setRetries(0, 15);  // (время между попыткой достучаться, число попыток)
+  radio.begin();                    // активировали модуль
+  radio.setAutoAck(0);              // режим подтверждения приёма, 1 вкл 0 выкл
+  radio.setRetries(0, 15);          // (время между попыткой достучаться, число попыток)
+  radio.setPayloadSize(32);         // размер пакета, в байтах
 
-  radio.setPayloadSize(32); // размер пакета, в байтах
+  radio.openReadingPipe(0, pipe);   // хотим слушать трубу 0
+  radio.setChannel(0x6f);           // выбрали канал (в котором нет шумов!)
 
-  radio.openReadingPipe(1, address[0]); // хотим слушать трубу 0
-  radio.setChannel(0x60);   // выбираем канал (в котором нет шумов!)
-
-  radio.setPALevel (RF24_PA_MIN);     // уровень мощности передатчика. На выбор RF24_PA_MIN, RF24_PA_LOW, RF24_PA_HIGH, RF24_PA_MAX
-  radio.setDataRate (RF24_250KBPS);   // скорость обмена. На выбор RF24_2MBPS, RF24_1MBPS, RF24_250KBPS
+  radio.setPALevel (RF24_PA_MIN);   // уровень мощности передатчика. На выбор RF24_PA_MIN, RF24_PA_LOW, RF24_PA_HIGH, RF24_PA_MAX
+  radio.setDataRate (RF24_250KBPS); // скорость обмена. На выбор RF24_2MBPS, RF24_1MBPS, RF24_250KBPS
   // должна быть одинакова на приёмнике и передатчике!
   // при самой низкой скорости имеем самую высокую чувствительность и дальность!!
 
-  radio.powerUp();        // начать работу
-  radio.startListening(); // начинаем слушать эфир, мы приёмный модуль
+  radio.powerUp();                  // начали работу
+  radio.startListening();           // начинаем слушать эфир, мы приёмный модуль
 }
 
-#define timeoutDLT 10000           // 10 секунд
+#define timeoutDLT 10000            // интервал для вывода последнего переданного сообщения 
 volatile uint32_t timeDLT = millis();
 
 void loop()
 {
   int count = 0;
-  char text[34] = {0};             // переменная, хранящая текст сообщения
+  char text[34] = {0};                 // переменная, хранящая текст сообщения
   volatile long timer = millis();
   while (millis() - timer < 2000) 
   {
-    while ( radio.available(&pipeNo)) 
+    while (radio.available(&pipeNo)) 
     { 
-      // слушаем эфир со всех труб
-      //radio.read( &gotByte, 1 );         // чиатем входящий сигнал
+      // Считаем, сколько раз услышали эфир
       count++;
-
-      //char text[34] = {0};             // переменная, хранящая текст сообщения
       yield(); 
       radio.read(&text, sizeof(text)); // считали текст сообщения
       yield(); 
     
-      //esp_now_send(receiverAddress, (uint8_t *) text, sizeof(text)-1); // -1 to not send the NULL terminator
-      //Serial.println(text);            // вывели текст в монитор порта
-
-      
-      //yield();
+      // esp_now_send(receiverAddress, (uint8_t *) text, sizeof(text)-1); // -1 to not send the NULL terminator
+      // Serial.println(text);         // вывели текст в монитор порта
+      // yield();
     }
     yield();
   }
-  Serial.println(count);
 
-  char charArray[8];                  // буфер числа должен быть достаточно большим
+  // Выводим насчитанное число
+  Serial.println(count);
   // Отсылаем число
-  ultoa(count,charArray,10);            // 10 — основание (десятичная система)
+  char charArray[8];                   // буфер числа должен быть достаточно большим
+  ultoa(count,charArray,10);           // 10 — основание (десятичная система)
   esp_now_send(receiverAddress, (uint8_t *) charArray, sizeof(charArray)-1); // -1 to not send the NULL terminator
  
   if ((millis()-timeDLT)>timeoutDLT)
@@ -148,12 +150,11 @@ void loop()
     timeDLT = millis();
     yield();
   }
-
 }
 
-
-
 /*
+Оригинальная версия от Alex Gyver
+
 #include <SPI.h>
 #include "nRF24L01.h"
 #include "RF24.h"
