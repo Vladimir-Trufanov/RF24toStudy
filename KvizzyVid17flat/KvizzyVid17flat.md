@@ -1,5 +1,7 @@
 ## [KvizzyVid17flat - промежуточный уровень](#)
 
+> ***При загрузке ESP32-S нужно удерживать кнопку BOOT***
+
 ```
 CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/nodemcu-32s.html
 PLATFORM: Espressif 32 (8.0.0) > NodeMCU-32S
