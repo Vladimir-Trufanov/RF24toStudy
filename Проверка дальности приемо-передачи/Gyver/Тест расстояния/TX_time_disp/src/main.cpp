@@ -36,7 +36,7 @@ void setup()
   radio.openWritingPipe(pipe);        // открыли канал для передачи данных (считаем что 0 канал)
   radio.setChannel(0x6f);             // установили номер канала (в котором нет шумов!)
 
-  radio.setPALevel (RF24_PA_MIN);     // уровень мощности передатчика. На выбор RF24_PA_MIN, RF24_PA_LOW, RF24_PA_HIGH, RF24_PA_MAX
+  radio.setPALevel (RF24_PA_MAX);     // уровень мощности передатчика. На выбор RF24_PA_MIN, RF24_PA_LOW, RF24_PA_HIGH, RF24_PA_MAX
   radio.setDataRate (RF24_250KBPS);   // скорость обмена. На выбор RF24_2MBPS, RF24_1MBPS, RF24_250KBPS
   // должна быть одинакова на приёмнике и передатчике!
   // при самой низкой скорости имеем самую высокую чувствительность и дальность!!
