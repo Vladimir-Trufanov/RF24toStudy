@@ -2,7 +2,7 @@
  * 
  * Обеспечить работу с датчиками температуры и влажности DHT11-DHT22
  * 
- * v1.0.1, 31.10.2026                                 Автор:      Труфанов В.Е.
+ * v1.0.2, 09.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 29.10.2026
 **/
 
@@ -14,16 +14,16 @@
 #include <DHT_U.h>
 
 // Определяем возможные модели датчика, убрав признак комментария у нужной строки
-#define DHTTYPE11  DHT11  // DHT 11
-#define DHTTYPE22  DHT22  // DHT 22 (AM2302)
-#define DHTTYPE21  DHT21  // DHT 21 (AM2301)
+#define DHTTYP11  DHT11  // DHT 11
+#define DHTTYP22  DHT22  // DHT 22 (AM2302)
+#define DHTTYP21  DHT21  // DHT 21 (AM2301)
 
 // Настраиваем статичные параметры класса
 // ----------------------------------------------------------------------------
 // Определяем пин для подключения датчика
 #define DHTPIN 9
 // Определяем модель датчика
-#define DHTTYPE DHTTYPE22
+#define DHTTYPE DHTTYP11
 // Определяем объект, через который будем работать с датчиком
 DHT_Unified dhtx(DHTPIN, DHTTYPE);
 // ----------------------------------------------------------------------------
@@ -69,7 +69,7 @@ float Tdht1122::getHumi(bool isSerial)
     // При необходимости трассируем считанное значение
     if (isSerial)
     {
-      Serial.print("Влажность:    "); Serial.print(Humi); Serial.println(" %");
+      //Serial.print("Влажность:    "); Serial.print(Humi); Serial.println(" %");
     }
   }
   return Humi;
@@ -92,7 +92,7 @@ float Tdht1122::getTemp(bool isSerial)
     // При необходимости трассируем считанное значение
     if (isSerial)
     {
-      Serial.print("Температура:  "); Serial.print(TempC); Serial.println(" °C");
+      //Serial.print("Температура:  "); Serial.print(TempC); Serial.println(" °C");
     }
   }
   return TempC;

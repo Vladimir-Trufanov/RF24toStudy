@@ -2,7 +2,7 @@
  * 
  * Выделенные общие функции нижнего уровня
  * 
- * v1.0.1, 24.11.2026                                 Автор:      Труфанов В.Е.
+ * v1.0.2, 09.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 02.11.2026
 **/
 
@@ -81,7 +81,8 @@ void makeHumiTemp(RF24 radio)
   memset(text,'\0',32); 
   // String s_DHT11 = "{\"dht22\":{\"humi\":"+String(jhumi)+",\"tempC\":"+String(jtempC)+"}}"; Serial.print(s_DHT11+"\n ");  
   // Формируем прообраз json-сообщения с показаниями температуры и влажности - "dht22":{"humi":46,"tempC":248}     
-  strcat(text,"\"dht22\":{\"humi\":"); 
+  if (DHTTYPE==DHTTYP11) strcat(text,"\"dht11\":{\"humi\":"); 
+  else strcat(text,"\"dht22\":{\"humi\":"); 
   strcat(text,IntToChar(jhumi));   
   strcat(text,",\"tempC\":"); 
   strcat(text,IntToChar(jtempC));   
@@ -101,7 +102,7 @@ void makeWater(RF24 radio)
 
   // Считываем уровень воды в интервале от 0 до 1023
   int water = analogRead(A0);  
-  Serial.print("Уровень воды:   "); Serial.print(water); Serial.println(" ед");
+  //Serial.print("Уровень воды:   "); Serial.print(water); Serial.println(" ед");
   // Чистим строку сообщения
   memset(text,'\0',32); 
   // String s_WATER = "{\"water\":{\"level\":"+String(water)+"}}"; Serial.print(s_WATER+"\n ");  
@@ -122,7 +123,7 @@ void makePower(RF24 radio)
   // Снимаем напряжение батареи
   delay(1000);
   float Vcc=analogRead_VCC();
-  Serial.print("Напряжение:     "); Serial.print(Vcc); Serial.println(" В");
+  //Serial.print("Напряжение:     "); Serial.print(Vcc); Serial.println(" В");
   // Округляем напряжение до 2 знаков после запятой
   Vcc=round(Vcc * 100.0) / 100.0; 
   // Отрезаем целое в сотых долях
