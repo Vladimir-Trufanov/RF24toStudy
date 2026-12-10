@@ -31,6 +31,7 @@ void WiFi_connect(WiFiMulti wifiMulti, const char* mess="\nОжидание по
 // ****************************************************************************
 void onWiFiEvent(WiFiEvent_t event, WiFiEventInfo_t info) 
 {
+  //Serial.print("onWiFiEvent: "); Serial.println(event);
   switch (event) 
   {
     case ARDUINO_EVENT_WIFI_STA_CONNECTED:

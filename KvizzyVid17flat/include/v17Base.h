@@ -42,6 +42,10 @@ void vBase(void* pvParameters)
     iBase++;
     uint32_t tTime=millis();
 
+    // Выполняем задачу
+    Serial.println("vBase");
+
+    /*
     // Принимаем сообщение по nRF24L01
     if (getradiomess())
     {
@@ -61,7 +65,8 @@ void vBase(void* pvParameters)
         if (retMess!=tisOk) Serial.println(retMess); 
       }
     } 
-   
+    */
+
     vTaskDelay(7500/portTICK_PERIOD_MS);
     // Определяем время работы цикла задачи
     tBase=millis()-tTime;

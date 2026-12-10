@@ -16,6 +16,7 @@
 #include <HTTPClient.h>
 #include <NetworkClientSecure.h>
 
+/*
 const char *rootCACertificate = R"string_literal(
 -----BEGIN CERTIFICATE-----
 MIIFgzCCA2ugAwIBAgIORea7A4Mzw4VlSOb/RVEwDQYJKoZIhvcNAQEMBQAwTDEg
@@ -50,6 +51,45 @@ JJUEeKgDu+6B5dpffItKoZB0JaezPkvILFa9x8jvOOJckvB595yEunQtYQEgfn7R
 5hpxbqCo8YLoRT5s1gLXCmeDBVrJpBA=
 -----END CERTIFICATE-----
 )string_literal";
+*/
+
+const char *rootCACertificate = R"string_literal(
+-----BEGIN CERTIFICATE-----
+MIIGFDCCBPygAwIBAgIMKoZ1Nbm6V4YQVr2vMA0GCSqGSIb3DQEBCwUAMFYxCzAJ
+BgNVBAYTAkJFMRkwFwYDVQQKExBHbG9iYWxTaWduIG52LXNhMSwwKgYDVQQDEyNH
+bG9iYWxTaWduIEdDQyBSNDYgQWxwaGFTU0wgQ0EgMjAyNTAeFw0yNjExMzAwOTA3
+NTJaFw0yNzA2MTcwOTA3NTJaMBoxGDAWBgNVBAMTD3d3dy5rd2luZmxhdC5ydTCC
+ASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAPhpmOt5IkzyMRSZkEnMRUPa
+X2TfNTEhhHxz2yzjp1KoFYB29e1xCFWXHvReNeWkMSBYHt2q29+P92i0XjwIkWmE
+d3XqJwE/2OLDImWQUSQ9CLuydjTa5HvLy/8iDmZ1JMZHnhHuTjAewcZ4ggsN91Uz
+swDUZTQ7gmx7qoWiBQCyLROO+YB6DqtB4oKhXrC37CLpFBaZ76/xLeGik90EyLNj
+Xm531yuSWmMZqLksQdDbOlZk2ue2uRQnTjBy/VZFdexIMbI4CuEsJfMbqZ3xwkl3
+wLsPt0/30yvEsDWGr2QaJ14XuOJy1xEL3uAL/AYjLCXAhadHqZP3w+XC8gCAXMcC
+AwEAAaOCAxwwggMYMA4GA1UdDwEB/wQEAwIFoDAMBgNVHRMBAf8EAjAAMIGbBggr
+BgEFBQcBAQSBjjCBizBKBggrBgEFBQcwAoY+aHR0cDovL3NlY3VyZS5nbG9iYWxz
+aWduLmNvbS9jYWNlcnQvZ3NnY2NyNDZhbHBoYXNzbGNhMjAyNS5jcnQwPQYIKwYB
+BQUHMAGGMWh0dHA6Ly9vY3NwLmdsb2JhbHNpZ24uY29tL2dzZ2NjcjQ2YWxwaGFz
+c2xjYTIwMjUwEwYDVR0gBAwwCjAIBgZngQwBAgEwRQYDVR0fBD4wPDA6oDigNoY0
+aHR0cDovL2NybC5nbG9iYWxzaWduLmNvbS9nc2djY3I0NmFscGhhc3NsY2EyMDI1
+LmNybDAnBgNVHREEIDAegg93d3cua3dpbmZsYXQucnWCC2t3aW5mbGF0LnJ1MB8G
+A1UdIwQYMBaAFKNMrLG/tIjti3TYXzQ4yekKJZ57MBMGA1UdJQQMMAoGCCsGAQUF
+BwMBMB0GA1UdDgQWBBQ+x0e51tj3s2BD3GQgyAjiBJgNwDCCAX4GCisGAQQB1nkC
+BAIEggFuBIIBagFoAHYAHJ9oLOn68EVpUPgbloqH3dsyENhM5siy44JSSsTPWZ8A
+AAGiK7X23gAABAMARzBFAiBdQLjKmBejy1xr7CwBeB0v5TnJeJp4ULE4/nwGo6QR
+WgIhANpg5jgUndtY5A2fl33GCdxmGtXyA07cDntXB9UdzTsKAHUAABpdGhwtk3W2
+SFV4+C9xoa5u7zl9KXyK4xV7yt7hoB4AAAGiK7X2AwAABAMARjBEAiAv1ivh/+9T
+HufUhGMz3oLPISNVs3kRgQokAgkWrqQVXQIgPbkMzmzdnX0UYbWmn76UtBm5rJBm
+ubQD95cZRU4R1kAAdwBgTJqven93XwHUBvySDciZ6wscffjJUhv6+hd3O5eLyQAA
+AaIrtfZcAAAEAwBIMEYCIQCUZ1eo+mbgD+CHuHXacL84rVhvJklF4j2fPbBCcqNe
+LQIhAN60xsOLJgBBHfZU7TOv6BPAmGOqVSxfNXvx5KNJitSBMA0GCSqGSIb3DQEB
+CwUAA4IBAQBivjwzwuSc0go8t9Heo7gVa3oMIzUXzTmX4ADLbnOVXm/+ug1QR04E
+Ev3vkTan4k+7eTIEfxz5yuo2j2K2ztZjqZM5gwfTPhto6dcoJmJ7hKd8sEm8wmrC
+0tyY7zp3dGQ1eKrU9rMdcHKvTbPdLGxUawwSHGJGO//asE4hjHsfKEv5cSSi0SvL
+Wv/gG6CoM/BWu1NHJ2Z87pKK5S0ERKpHnC7j9M/bA8AwIffbp1mHfVai9M2EY1it
+rLKpZTgxlz/h9YmoUDYOqmVlozQ7/gAi2noRPn25Bk0ZSugyHWxZcUvM0j2TF5XX
+2YE8iH+yLkWfID7EsFikfQ2rQ+kD/249
+-----END CERTIFICATE-----
+)string_literal";
 
 char tBuffer[128]; // буфер сообщения на 127 символов и завершающий ноль
 
@@ -62,7 +102,11 @@ void vHttps(void* pvParameters)
       // Отмечаем начало нового цикла задачи
       iHttps++;
       uint32_t tTime=millis();
+      
+      // Выполняем задачу
+      Serial.println("vHttps");
 
+      /*
       // Выбираем сообщение из очереди
       strcpy(tBuffer, queMessa.Receive());
       // Формируем запрос к странице "State" сайта, если сообщение получено
@@ -87,7 +131,7 @@ void vHttps(void* pvParameters)
 
         HostQuery(parm);
       }
-     
+      */
       vTaskDelay(5000/portTICK_PERIOD_MS);
       // Определяем время работы цикла задачи
       tHttps=millis()-tTime;
