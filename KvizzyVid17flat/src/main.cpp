@@ -5,7 +5,7 @@
 // *         снимать значение напряжения на промежуточном уровне и передавать *
 // *        по Internet WiFi на сайт (выполнять работу промежуточного уровня) * 
 // *                                                                          *
-#define v17ver "v1.3.0, 10.12.2026"  
+char v17ver[]="v 1.3.1, 11.12.2026";
 // *                                               Автор:       Труфанов В.Е. *
 // * Copyright © 2026 tve                          Дата создания:  19.10.2026 *
 // ****************************************************************************
@@ -46,14 +46,10 @@ void setup()
   iniWdt(); 
   // Инициализируем ESP_NOW
   ini_Esp_Now(); 
-
-
-
-
+  sayln(v17ver);
   // Получаем значение напряжения источника питания схемы (Вольт) 
-  //Serial.println("\n---------------- "+String(v17ver)+" ----------------");
-  //float Vbattf = getVbattf();
-  //Serial.println(Vbattf, 3);
+  float Vbattf = getVbattf();
+  sayln("VCC = %4.2f", Vbattf);
   // Отмечаем завершение 1-го этапа инициализации системы
   StateInit=1;
   /*
@@ -156,6 +152,19 @@ void loop()
     if (ii>0) inumber=ii;
     vTaskDelay(100/portTICK_PERIOD_MS);
   }
+  // Отрабатываем 1 фазу инициализации системы
+  if(StateInit==1)
+  {
+    // Публикуем причину предыдущего сброса
+    //say("Причина сброса CPU0: ); sayln();
+    //Serial.print("Причина сброса CPU0: "); print_reset_reason(rtc_get_reset_reason(0));
+    //Serial.print("Причина сброса CPU1: "); print_reset_reason(rtc_get_reset_reason(1));
+
+    PrintResetReason();
+
+    StateInit=2;
+  }
+
    
   /*
   // Получаем значение напряжения источника питания схемы (Вольт) 

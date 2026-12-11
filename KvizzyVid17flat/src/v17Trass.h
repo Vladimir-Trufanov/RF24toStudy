@@ -1,7 +1,6 @@
-/** Arduino, ESP32, C/C++ ************************************** fs_trass.h ***
+/** Arduino, ESP32, C/C++ ************************************** v17Trass.h ***
  * 
- *                           Обеспечить вывод сообщений в последовательный порт 
- *                                               и запись лог-файла на SD-карту
+ *              Обеспечить вывод сообщений в последовательный порт и по ESP_NOW
  *                                                     
  * v2.3.0, 11.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 24.01.2026
@@ -9,51 +8,22 @@
 
 #pragma once 
 
-//#include "time.h"
-//#include "esp_log.h"
-//#include "FS.h"
-//#include <SD_MMC.h>
-
-//#define jpr         say  
-//#define jprln       sayln  
-//#define print_mem   saymem  
-//#define major_fail  blinkRestart  
+char bufmes[256]; // буфер сообщения
 
 #define say(format, ...) \
 { \
-  char buffer[256]; \
-  snprintf(buffer, sizeof(buffer), format, ##__VA_ARGS__); \
-  Serial.print(buffer); \
+  snprintf(bufmes, sizeof(bufmes), format, ##__VA_ARGS__); \
+  Serial.print(bufmes); \
+  esp_now_send(receiverAddress, (uint8_t *) bufmes, sizeof(bufmes)-1); \
 }
 
 #define sayln(format, ...) \
 { \
-  char buffer[256]; \
-  snprintf(buffer, sizeof(buffer), format, ##__VA_ARGS__); \
-  Serial.println(buffer); \
+  snprintf(bufmes, sizeof(bufmes), format, ##__VA_ARGS__); \
+  Serial.println(bufmes); \
+  esp_now_send(receiverAddress, (uint8_t *) bufmes, sizeof(bufmes)-1); \
 }
 
-/*
-#define say(format, ...) \
-  { \
-    char buffer[256]; \
-    snprintf(buffer, sizeof(buffer), format, ##__VA_ARGS__); \
-    Serial.print(buffer); \
-    if (logfile) { \
-      logfile.print(buffer); \
-    } \
-  }
-
-#define sayln(format, ...) \
-  { \
-    char buffer[256]; \
-    snprintf(buffer, sizeof(buffer), format, ##__VA_ARGS__); \
-    Serial.println(buffer); \
-    if (logfile) { \
-      logfile.println(buffer); \
-    } \
-  }
-*/  
 // Подсчитать число символов UTF-8 в последовательности char* 
 size_t utf8len(const char* str); 
 // Показать состояние памяти с заданным префиксом  
@@ -121,4 +91,4 @@ size_t utf8len(const char* str)
   return len;
 }
 
-// ************************************************************* fs_trass.h ***
+// ************************************************************* v17Trass.h ***

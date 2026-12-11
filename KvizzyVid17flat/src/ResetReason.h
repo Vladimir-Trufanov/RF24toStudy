@@ -1,72 +1,17 @@
+/** Arduino, ESP32, C/C++ *************************************** v17WiFi.h ***
+ * 
+ *                                Вывести информацию о перезагрузке контроллера 
+ * 
+ * v1.2.0, 11.12.2026                                 Автор:      Труфанов В.Е.
+ * Copyright © 2026 tve                               Дата создания: 26.02.2026
+ * 
+**/
 
-//----------------------------------------------------------------------------------
-//  Prints last reset reason of ESP32
-//  https://github.com/espressif/arduino-esp32/blob/master/libraries/ESP32/examples/ResetReason/ResetReason2/ResetReason2.ino
-
-//  Здесь используется механизм IDF, который сохраняет причины сбоя при перезагрузке.
-//  See https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/misc_system_api.html#software-reset
-//
-//  This example uses esp_reset_reason() instead of rtc_get_reset_reason(0).
-//  This example forces a WDT timeout in 10s.
-//
-//  Note enableLoopWDT() cannot be used here because it also takes care of
-//  resetting WDT.  See cores/esp32/main.cpp::loopTask().
-//
-//  Author: David McCurley
-//  Public Domain License
-//----------------------------------------------------------------------------------
-//  2023.04.21 r1.0 Initial release
-//----------------------------------------------------------------------------------
-
-#include "esp_task_wdt.h"
-
-//Converts reason type to a C string.
-//Type is located in /tools/sdk/esp32/include/esp_system/include/esp_system.h
-const char *resetReasonName(esp_reset_reason_t r) 
-{
-  switch (r) 
-  {
-    case ESP_RST_UNKNOWN:   return "Unknown";
-    case ESP_RST_POWERON:   return "PowerOn";    //Power on or RST pin toggled
-    case ESP_RST_EXT:       return "ExtPin";     //External pin - not applicable for ESP32
-    case ESP_RST_SW:        return "Reboot";     //esp_restart()
-    case ESP_RST_PANIC:     return "Crash";      //Exception/panic
-    case ESP_RST_INT_WDT:   return "WDT_Int";    //Interrupt watchdog (software or hardware)
-    case ESP_RST_TASK_WDT:  return "WDT_Task";   //Task watchdog
-    case ESP_RST_WDT:       return "WDT_Other";  //Other watchdog
-    case ESP_RST_DEEPSLEEP: return "Sleep";      //Reset after exiting deep sleep mode
-    case ESP_RST_BROWNOUT:  return "BrownOut";   //Brownout reset (software or hardware)
-    case ESP_RST_SDIO:      return "SDIO";       //Reset over SDIO
-    default:                return "Undefine";
-  }
-}
-
-void PrintResetReason(void) 
-{
-  esp_reset_reason_t r = esp_reset_reason();
-  if (r == ESP_RST_POWERON) 
-  {
-    delay(6000);  // Wait for serial monitor to connect
-  }
-  Serial.printf(" [%i - %s]\r\n", r, resetReasonName(r));
-}
-
-
-
-/*
-  https://github.com/espressif/arduino-esp32/blob/master/libraries/ESP32/examples/ResetReason/ResetReason/ResetReason.ino 
-                                                         
-  Print last reset reason of ESP32
-*  =================================
-*
-* Используйте любой из методов print_reset_reason
-  или verbose_print_reset_reason, чтобы отобразить
-  причину последнего сброса этого устройства.
-*  Author:
-*  Evandro Luis Copercini - 2017
-*/
-
+#include <esp_system.h>
 #include <Arduino.h>
+
+// https://github.com/espressif/arduino-esp32/blob/master/libraries/ESP32/examples/ResetReason/ResetReason/ResetReason.ino 
+// Authors: Evandro Luis Copercini - 2017, tve - 2026
 
 #if CONFIG_IDF_TARGET_ESP32  // ESP32/PICO-D4
 #include "esp32/rom/rtc.h"
@@ -115,7 +60,65 @@ void print_reset_reason(int reason)
     case 16: Serial.print("RTCWDT_RTC_RESET - сброс системы и модуля RTC"); break;         // RTC Watch dog reset digital core and rtc module
     default: Serial.print("NO_MEAN - неучтенный сброс процессора");
   }
-  PrintResetReason();
+}
+
+void PrintResetReason() 
+{
+  // https://docs.espressif.com/projects/arduino-esp32/en/latest/api/reset_reason.html
+  // Author:  Evandro Luis Copercini - 2017
+  esp_reset_reason_t reason = esp_reset_reason();
+  switch (reason) 
+  {
+  case ESP_RST_UNKNOWN:
+    Serial.println("Причину сброса выяснить не удалось");
+    break;
+  case ESP_RST_POWERON:
+    Serial.println("Сброс после подачи питания (power-on event)");
+    break;
+  case ESP_RST_EXT:
+    Serial.println("Сброс от внешнего вывода (неприменимо для ESP32)");
+    break;
+  case ESP_RST_SW:
+    Serial.println("Программный сброс от вызова esp_restart");
+    break;
+  case ESP_RST_PANIC:
+    Serial.println("Программный сброс из-за сбоя ПО (exception/panic)");
+    break;
+  case ESP_RST_INT_WDT:
+    Serial.println("Сброс из-за прерывания от сторожевого таймера (interrupt watchdog)");
+    break;
+  case ESP_RST_TASK_WDT:
+    Serial.println("Сброс из задачи сторожевого таймера (task watchdog)");
+    break;
+  case ESP_RST_WDT:
+    Serial.println("Сброс из других сторожевых таймеров");
+    break;
+  case ESP_RST_DEEPSLEEP:
+    Serial.println("Сброс после выхода из режима deep sleep");
+    break;
+  case ESP_RST_BROWNOUT:
+    Serial.println("Сброс по просадке питания (brownout reset)");
+    break;
+  case ESP_RST_SDIO:
+    Serial.println("Сброс через SDIO");
+    break;
+  case ESP_RST_USB:
+    Serial.println("ESP_RST_USB");
+    break;
+  case ESP_RST_JTAG:
+    Serial.println("ESP_RST_JTAG");
+    break;
+  case ESP_RST_EFUSE:
+    Serial.println("ESP_RST_EFUSE");
+    break;
+  case ESP_RST_PWR_GLITCH:
+    Serial.println("ESP_RST_PWR_GLITCH");
+    break;
+  case ESP_RST_CPU_LOCKUP:
+    Serial.println("ESP_RST_CPU_LOCKUP");
+    break;
+  }
+  print_reset_reason(rtc_get_reset_reason(0)); 
 }
 
 /*

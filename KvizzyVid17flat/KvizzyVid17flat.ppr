@@ -159,19 +159,20 @@ KvizzyVid17flat
 			.vscode\c_cpp_properties.json
 			.vscode\extensions.json
 			.vscode\launch.json
-		+include
+		-include
 			include\README
-			include\ResetReason.h
-			include\v17Base.h
-			include\v17Define.h
-			include\v17Https.h
-			include\v17Power.h
-			include\v17WdtTask.h
-			include\v17WiFi.h
 		-lib
 			lib\README
 		+src
 			src\main.cpp
+			src\ResetReason.h
+			src\v17Base.h
+			src\v17Define.h
+			src\v17Https.h
+			src\v17Power.h
+			src\v17Trass.h
+			src\v17WdtTask.h
+			src\v17WiFi.h
 		-test
 			test\README
 		.gitignore
@@ -186,41 +187,17 @@ KvizzyVid17flat
 		platformio.ini
 [Open project files]
 0=src\main.cpp
-1=include\v17WiFi.h
-2=include\v17Https.h
-3=include\v17Base.h
-4=platformio.ini
-5=include\v17WdtTask.h
-6=include\v17Define.h
-7=..\Проверка дальности приемо-передачи\Gyver\Тест расстояния\RX_time_disp\src\main.cpp
-8=..\..\YellowPrinter\materials\ESP-NOW\transmitter_basic32\transmitter_basic32.ino
+1=src\v17WdtTask.h
+2=src\ResetReason.h
 [Selected Project Files]
 Main=
-Selected=include\v17WiFi.h
+Selected=src\ResetReason.h
 [src\main.cpp]
 TopLine=119
 Caret=1,157
-[include\v17WiFi.h]
-TopLine=157
-Caret=4,195
-[include\v17Https.h]
-TopLine=62
-Caret=9,85
-[include\v17Base.h]
-TopLine=113
-Caret=3,125
-[platformio.ini]
-TopLine=1
-Caret=15,9
-[include\v17WdtTask.h]
-TopLine=9
-Caret=1,31
-[include\v17Define.h]
+[src\v17WdtTask.h]
+TopLine=180
+Caret=24,202
+[src\ResetReason.h]
 TopLine=97
-Caret=1,1
-[..\Проверка дальности приемо-передачи\Gyver\Тест расстояния\RX_time_disp\src\main.cpp]
-TopLine=41
-Caret=1,94
-[..\..\YellowPrinter\materials\ESP-NOW\transmitter_basic32\transmitter_basic32.ino]
-TopLine=33
-Caret=1,58
+Caret=3,118

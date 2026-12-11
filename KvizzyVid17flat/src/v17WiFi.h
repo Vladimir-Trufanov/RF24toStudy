@@ -1,7 +1,6 @@
 /** Arduino, ESP32, C/C++ *************************************** v17WiFi.h ***
  * 
  *                                         Обслужить действия, связанные с WiFi
-
  * 
  * v1.1.2, 20.11.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 26.02.2026
@@ -157,14 +156,14 @@ esp_now_peer_info_t peerInfo;
 
 void messageSent(const uint8_t *macAddr, esp_now_send_status_t status) 
 {
-  Serial.print("ESP_NOW: отправлено ");
+  //Serial.print("ESP_NOW: отправлено ");
   if(status == ESP_NOW_SEND_SUCCESS)
   {
-    Serial.println("успешно");
+    //Serial.println("успешно");
   }
   else
   {
-    Serial.println("с ОШИБКОЙ");
+    //Serial.println("с ОШИБКОЙ");
   }
 }
 
