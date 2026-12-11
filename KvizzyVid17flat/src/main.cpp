@@ -26,6 +26,7 @@ TQue queMessa;                                                                  
 // ========================================================================================                                                                                         
 
 #include "v17Define.h"
+#include "v17Trass.h"
 
 // Определяем задачи и готовим работу сторожевого таймера 
 #include "v17WdtTask.h"        
@@ -41,12 +42,21 @@ TAttachSNTP oSNTP;
 void setup() 
 {
   Serial.begin(115200);
+  // Инициируем сторожевой таймер 
+  iniWdt(); 
+  // Инициализируем ESP_NOW
+  ini_Esp_Now(); 
+
+
+
 
   // Получаем значение напряжения источника питания схемы (Вольт) 
-  Serial.println("\n---------------- "+String(v17ver)+" ----------------");
-  float Vbattf = getVbattf();
-  Serial.println(Vbattf, 3);
-
+  //Serial.println("\n---------------- "+String(v17ver)+" ----------------");
+  //float Vbattf = getVbattf();
+  //Serial.println(Vbattf, 3);
+  // Отмечаем завершение 1-го этапа инициализации системы
+  StateInit=1;
+  /*
   vTaskDelay(5000/portTICK_PERIOD_MS);
   
   // Публикуем причину предыдущего сброса
@@ -77,7 +87,7 @@ void setup()
   // Внутри функции-обработчика определяется, какое именно событие произошло, и какие действия должны выполниться)
   WiFi.onEvent(onWiFiEvent, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
     
-  /*
+  
   // Синхронизируем время с интервалом по умолчанию 60 мин
   oSNTP.Create();
 
@@ -87,10 +97,7 @@ void setup()
   
   // Инициируеи прием сообщений по nRF24L01
   iniradio();
-  */
-
-  // Инициируем сторожевой таймер 
-  iniWdt(); 
+  
     
   // ====================================== 2. Создать очередь и подключить передатчик ===
   // Создаем очередь                                                                    //
@@ -130,19 +137,15 @@ void setup()
   5,                        // Priority
   NULL,                     // Task handle
   1); 
+  */
 } 
- 
-void saymem()
-{
- Serial.print("Cвободная куча:  "); Serial.print(ESP.getFreeHeap());  Serial.print(" от ОЗУ   "); Serial.println(ESP.getHeapSize());
- Serial.print("FreePSRAM:      ");  Serial.print(ESP.getFreePsram()); Serial.print(" от FLASH "); Serial.println(ESP.getPsramSize());
-}
 
 void loop() 
 {
   // Отмечаем начало нового цикла 
   iLoop++;
   uint32_t tTime=millis();
+  Serial.print("iLoop="); Serial.println(iLoop);
 
   // Считываем с последовательного порта целое число
   // (так как в зависимости от окружения за целым числом может следовать нулевое значение,
@@ -154,6 +157,7 @@ void loop()
     vTaskDelay(100/portTICK_PERIOD_MS);
   }
    
+  /*
   // Получаем значение напряжения источника питания схемы (Вольт) 
   //float Vbattf = getVbattf();
   //Serial.println(Vbattf, 3);
@@ -165,10 +169,10 @@ void loop()
   //  ESP.restart();
   //}
 
-  Serial.print("iLoop="); Serial.println(iLoop);
   //saymem();
-  vTaskDelay(1500/portTICK_PERIOD_MS);
+  */
 
+  vTaskDelay(1500/portTICK_PERIOD_MS);
   // Определяем время работы цикла задачи
   tLoop=millis()-tTime;
   // Отмечаем завершение задачи для сторожевого таймера

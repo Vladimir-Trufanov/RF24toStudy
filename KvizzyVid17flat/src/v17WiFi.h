@@ -14,9 +14,12 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WiFiMulti.h>
+#include <esp_now.h>
 
 static bool isWiFi=false;          // true - WiFi подключен
 
+// Проинициализировать ESP_NOW
+void ini_Esp_Now(); 
 // Обработать событие WiFi
 void onWiFiEvent(WiFiEvent_t event, WiFiEventInfo_t info); 
 // Вывести причину разрыва связи WiFi
@@ -139,6 +142,61 @@ void onWiFiSay(uint8_t discon_reason)
   } wifi_err_reason_t;
   */
 }
+// ****************************************************************************
+// *                  Проинициализировать ESP_NOW                             *
+// ****************************************************************************
+/*
+[7]   ESP32-2432S028 (CYD)         MAC-Address: B8:D6:1A:5C:F9:54
+                    Formated: {0xB8, 0xD6, 0x1A, 0x5C, 0xF9, 0x54} 
+
+[13]  13_ESP32_2432S028_CYD        MAC_ADDRESS: A4:F0:0F:5A:B5:54   
+    uint8_t  MAC_FORMATED[] = {0xA4, 0xF0, 0x0F, 0x5A, 0xB5, 0x54};
+*/
+uint8_t receiverAddress[] = {0xB8, 0xD6, 0x1A, 0x5C, 0xF9, 0x54};
+esp_now_peer_info_t peerInfo;
+
+void messageSent(const uint8_t *macAddr, esp_now_send_status_t status) 
+{
+  Serial.print("ESP_NOW: отправлено ");
+  if(status == ESP_NOW_SEND_SUCCESS)
+  {
+    Serial.println("успешно");
+  }
+  else
+  {
+    Serial.println("с ОШИБКОЙ");
+  }
+}
+
+void ini_Esp_Now() 
+{
+  WiFi.mode(WIFI_STA);
+  if (esp_now_init() == ESP_OK) 
+  {
+    Serial.println("ESP_NOW проинициализирован");
+  }
+  else 
+  {
+    Serial.println("Неудача инициализации ESP_NOW");
+    return;
+  }
+  // Регистрируем callback-функцию, которая будет вызываться каждый раз после того, 
+  // как данные отправлены с одного устройства ESP_NOW на другое.
+  esp_now_register_send_cb((esp_now_send_cb_t)messageSent);   
+  // Добавляем устройство в список сопряжённых для протокола ESP-NOW
+  // до отправки данных на это устройство. Без добавления в список 
+  // система не позволит отправить данные на указанный MAC-адрес.
+  // Отправка готовится по 0 (текущему) каналу без шифрования (NULL,0) 
+  memcpy(peerInfo.peer_addr, receiverAddress, 6);
+  peerInfo.channel = 0;
+  peerInfo.encrypt = false;
+  if (esp_now_add_peer(&peerInfo) != ESP_OK) 
+  {
+    Serial.println("Ошибка сопряжения по ESP_NOW");
+    return;
+  }
+}
+
 // ****************************************************************************
 // *   Извлечь информацию о текущем времени и вывести ее в отформатированном  *
 // *   виде с помощью struct tm структуры данных:                             *

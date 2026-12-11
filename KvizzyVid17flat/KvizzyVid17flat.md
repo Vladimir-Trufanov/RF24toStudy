@@ -2,6 +2,10 @@
 
 > ***При загрузке ESP32-S нужно удерживать кнопку BOOT***
 
+> ***Днем следует подавать дополнительное питание 5В,2А на контакт Vin (***5V0***).***
+
+
+
 ```
 CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/nodemcu-32s.html
 PLATFORM: Espressif 32 (8.0.0) > NodeMCU-32S

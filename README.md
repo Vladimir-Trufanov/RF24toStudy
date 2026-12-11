@@ -12,6 +12,10 @@
 
 ### [KvizzyVid17flat - промежуточный уровень](KvizzyVid17flat/KvizzyVid17flat.md)
 
+#### quick setup and multi[ple] loop - быстрый setup и многократный loop
+
+Промежуточный уровень строится на базе ***ESP32-S***: один короткий setup с созданием сторожевого прерывания и затем за несколько действий в loop инициируется вся система - QSUML - quicksetup and multiloop.
+
 ---
 
 ### [Шаг1. Начальное знакомство с PlatformIO](PlatformIO_Study/PlatformIO_Study.md)
