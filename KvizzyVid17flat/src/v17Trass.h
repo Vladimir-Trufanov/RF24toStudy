@@ -8,29 +8,12 @@
 
 #pragma once 
 
-char bufmes[256]; // буфер сообщения
-
-#define say(format, ...) \
-{ \
-  snprintf(bufmes, sizeof(bufmes), format, ##__VA_ARGS__); \
-  Serial.print(bufmes); \
-  esp_now_send(receiverAddress, (uint8_t *) bufmes, sizeof(bufmes)-1); \
-}
-
-#define sayln(format, ...) \
-{ \
-  snprintf(bufmes, sizeof(bufmes), format, ##__VA_ARGS__); \
-  Serial.println(bufmes); \
-  esp_now_send(receiverAddress, (uint8_t *) bufmes, sizeof(bufmes)-1); \
-}
+#include <says.h>
 
 // Подсчитать число символов UTF-8 в последовательности char* 
 size_t utf8len(const char* str); 
 // Показать состояние памяти с заданным префиксом  
 void saymem(char* text); 
-
-//File logfile;           // дескриптор файла информационных сообщений и об ошибках
-//char buffer[256];       // буфер сообщения
   
 // ****************************************************************************
 // *              Показать состояние памяти с заданным префиксом              *
