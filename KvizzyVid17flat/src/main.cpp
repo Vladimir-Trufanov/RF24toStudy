@@ -141,8 +141,7 @@ void loop()
   // Отмечаем начало нового цикла 
   iLoop++;
   uint32_t tTime=millis();
-  Serial.print("iLoop="); Serial.println(iLoop);
-
+  
   // Считываем с последовательного порта целое число
   // (так как в зависимости от окружения за целым числом может следовать нулевое значение,
   // то отсекаем 0)
@@ -180,7 +179,9 @@ void loop()
 
   //saymem();
   */
-
+  Serial.print("iLoop="); Serial.println(iLoop);
+  sayln("iiLoop = %ld", iLoop);
+  
   vTaskDelay(1500/portTICK_PERIOD_MS);
   // Определяем время работы цикла задачи
   tLoop=millis()-tTime;
