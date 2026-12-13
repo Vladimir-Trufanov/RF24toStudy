@@ -2,7 +2,7 @@
  * 
  *                                         Обслужить действия, связанные с WiFi
  * 
- * v1.1.2, 20.11.2026                                 Автор:      Труфанов В.Е.
+ * v1.1.3, 13.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 26.02.2026
  * 
 **/
@@ -13,7 +13,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WiFiMulti.h>
-#include <esp_now.h>
+#include <says.h>
 
 static bool isWiFi=false;          // true - WiFi подключен
 
@@ -26,7 +26,7 @@ void onWiFiSay(uint8_t discon_reason);
 // Извлечь информацию о текущем времени и вывести ее в отформатированном виде
 void printTime(); 
 // Подключиться к одной из назначенных сетей 
-void WiFi_connect(WiFiMulti wifiMulti, const char* mess="\nОжидание подключения к WiFi: ..."); 
+void WiFi_connect(WiFiMulti wifiMulti, const char* mess="Ожидание подключения к WiFi ..."); 
 
 // ****************************************************************************
 // *                           Обработать событие WiFi                        *
@@ -166,24 +166,34 @@ void printTime()
 // ****************************************************************************
 void WiFi_connect(WiFiMulti wifiMulti, const char* mess) 
 {
-  Serial.print(mess);
+  say(mess);
   isWiFi=false; 
+  // Подключаемся к сети
   while ((wifiMulti.run() != WL_CONNECTED)) 
   {
-    Serial.print(".");
-    vTaskDelay(100/portTICK_PERIOD_MS);
+    say(".");
+    vTaskDelay(50/portTICK_PERIOD_MS);
   }
   Serial.println(" ");
-  Serial.print("Контроллер подключен к WiFi-сети "); Serial.println(WiFi.SSID());
-  Serial.print("IP адрес:                        "); Serial.println(WiFi.localIP());
+  // Выводим информацию по сети в последовательный порт и на периферию
+  char wifiChar[32];                               // зарезервировали буфер для SSID и localIP
+  String wifiStr = WiFi.SSID();                    // получили SSID в виде объекта String
+  wifiStr.toCharArray(wifiChar, sizeof(wifiChar)); // копируем в массив char[32]
+  sayln("Контроллер подключен к WiFi-сети: %s",wifiChar);
+  vTaskDelay(1000/portTICK_PERIOD_MS);              // задержка, чтобы было видно на экране 
+  // (https://circuits4you.com/2019/03/16/esp8266-ip-to-string-conversion/)
+  // (https://arduino.stackexchange.com/questions/30534/formatting-of-ip-address-via-printf-family-similar-to-serial-object)
+  // (https://arduino.stackexchange.com/questions/57262/how-to-copy-ipaddress-class-into-character-buffer-getting-error-inet-ntop-wa)
+  wifiStr =  WiFi.localIP().toString();
+  wifiStr.toCharArray(wifiChar, sizeof(wifiChar)); 
+  sayln("IP адрес: %s",wifiChar);
+  vTaskDelay(1000/portTICK_PERIOD_MS);              // задержка, чтобы было видно на экране 
   isWiFi=true;
-  vTaskDelay(500/portTICK_PERIOD_MS);
 }
 
 /*
 // ****************************************************************************
-// *            Подготовить параметры сетей для CameraWebServer               *
-// * (инициировать работу контроллера,как станции WiFi и с собственной сетью) *
+// *                          ЗДЕСЬ пример ИНИЦИАЦИИ NVS                      *
 // ****************************************************************************
 void IniSayWiFi()
 {

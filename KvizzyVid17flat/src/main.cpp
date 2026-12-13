@@ -16,7 +16,8 @@ char v17ver[]="v 1.3.1, 11.12.2026";
 #include <WiFiMulti.h>
 WiFiMulti wifiMulti;
 #include "v17WiFi.h"
-#include "ResetReason.h"
+#include <says.h>
+#include <ResetReason.h>
 
 // ============================================== 1. Инициировать использование очереди ===
 // Подключаем файлы обеспечения передачи и приёма сообщений через очередь                //
@@ -47,20 +48,15 @@ void setup()
   // Инициализируем ESP_NOW
   ini_Esp_Now(); 
   sayln(v17ver);
-  // Получаем значение напряжения источника питания схемы (Вольт) 
+  // Назначаем контакт A0 на приём показаний напряжения питания
+  // и получаем первое значение напряжения источника питания схемы (Вольт) 
+  pinMode(A0, INPUT); 
   float Vbattf = getVbattf();
   sayln("VCC = %4.2f", Vbattf);
   // Отмечаем завершение 1-го этапа инициализации системы
   StateInit=1;
   /*
-  vTaskDelay(5000/portTICK_PERIOD_MS);
   
-  // Публикуем причину предыдущего сброса
-  Serial.print("Причина сброса CPU0: "); print_reset_reason(rtc_get_reset_reason(0));
-  Serial.print("Причина сброса CPU1: "); print_reset_reason(rtc_get_reset_reason(1));
-  
-  // Назначаем контакт A0 на приём показаний напряжения питания
-  pinMode(A0, INPUT); 
 
   // Назначаем сети для подключения по WiFi
   WiFi.mode(WIFI_STA);
@@ -155,11 +151,43 @@ void loop()
   if(StateInit==1)
   {
     // Публикуем причину предыдущего сброса
-    //say("Причина сброса CPU0: ); sayln();
-    //Serial.print("Причина сброса CPU0: "); print_reset_reason(rtc_get_reset_reason(0));
-    //Serial.print("Причина сброса CPU1: "); print_reset_reason(rtc_get_reset_reason(1));
-
     PrintResetReason();
+    // Назначаем сети для подключения по WiFi
+
+    /*
+    Допустим, вы написали такой код:
+    WiFi.mode(WIFI_STA);  // Устанавливаем режим станции (клиента)
+    Затем в функции setup() или в цикле loop() вы можете проверить режим так:
+    WiFiMode_t currentMode = WiFi.getMode();
+
+    if (currentMode == WIFI_STA) 
+    {
+      Serial.println("Режим: станция (клиент)");
+    } 
+    else if (currentMode == WIFI_AP) 
+    {
+      Serial.println("Режим: точка доступа (AP)");
+    } 
+    else if (currentMode == WIFI_AP_STA) 
+    {
+       Serial.println("Режим: станция + AP (одновременная работа)");
+    } 
+    else 
+    {
+      Serial.println("Режим: выключен (WIFI_OFF)");
+    }
+    */
+
+    WiFi.mode(WIFI_STA);
+    wifiMulti.addAP("OPPO A9 2020",  "b277a4ee84e8");
+    wifiMulti.addAP("TP-Link_B394",  "18009217");
+    wifiMulti.addAP("tve-DESKTOP",   "Ue18-647");
+    wifiMulti.addAP("tve-MONOBLOCK", "Ue18-647");
+    wifiMulti.addAP("linksystve",    "X93K6KQ6WF");
+    wifiMulti.addAP("GoshaIMila",    "t1s2wde4bE");
+    // Выполняем подключение к WiFi-сети
+    WiFi_connect(wifiMulti); 
+
 
     StateInit=2;
   }
@@ -179,9 +207,8 @@ void loop()
 
   //saymem();
   */
-  Serial.print("iLoop="); Serial.println(iLoop);
+  // Отмечаем завершение работы фонового цикла работы
   sayln("iiLoop = %ld", iLoop);
-  
   vTaskDelay(1500/portTICK_PERIOD_MS);
   // Определяем время работы цикла задачи
   tLoop=millis()-tTime;
