@@ -8,7 +8,7 @@
 
 #pragma once            
 #include <Arduino.h>
-#include "ArduinoNvs.h"
+#include <ArduinoNvs.h>
 
 static uint32_t boot_count;  // счетчик перезапусков
 
@@ -37,7 +37,7 @@ volatile int inumber;
 // Определяем задачи, их флаги для WDT, счетчики времен работы задач и циклов задач, числа зацикливания задачи
 void vBase(void* pvParameters);  volatile bool finBase=false;  uint32_t tBase=millis();  uint32_t iBase=0;  // inumber == 2
 void vHttps(void* pvParameters); volatile bool finHttps=false; uint32_t tHttps=millis(); uint32_t iHttps=0; // inumber == 3
-void vPower(void* pvParameters); volatile bool finPower=false; uint32_t tPower=millis(); uint32_t iPower=0; // inumber == 4
+void vPower(void* pvParameters); volatile bool finPower=false;                           uint32_t iPower=0; // inumber == 4
 /* loop(); */                    volatile bool finLoop=false;  uint32_t tLoop=millis();  uint32_t iLoop=0;  // inumber == 1
 
 // Определяем заголовок для объекта таймера
@@ -117,8 +117,6 @@ void MimicMCUhangEvent(String NameTask)
 // ****************************************************************************
 void setReload() 
 {
-  // Инициируем NVS
-  NVS.begin();
   // После каждой перезагрузки увеличиваем счётчик загрузок и выводим в терминал.
   if (NVS.getInt("boot_count")) 
   {

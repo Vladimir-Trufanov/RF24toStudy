@@ -191,30 +191,4 @@ void WiFi_connect(WiFiMulti wifiMulti, const char* mess)
   isWiFi=true;
 }
 
-/*
-// ****************************************************************************
-// *                          ЗДЕСЬ пример ИНИЦИАЦИИ NVS                      *
-// ****************************************************************************
-void IniSayWiFi()
-{
-  // Инициируем hssid, hlocalIP, hsoftAPIP - параметры локальной и собственной 
-  // сети контроллера для передачи в html
-  String(WiFi.SSID()).toCharArray(hssid,String(WiFi.SSID()).length()+1); 
-  String ipaddr=WiFi.localIP().toString(); ipaddr.toCharArray(hlocalIP,ipaddr.length()+1); 
-  ipaddr=WiFi.softAPIP().toString(); ipaddr.toCharArray(hsoftAPIP,ipaddr.length()+1); 
-  // Инициируем номер последней перезагрузки
-  NVS.begin();
-  sprintf(nvreload, "%d", NVS.getInt("boot_count")); 
-  // Инициируем дату последней перезагрузки
-  String datereload = NVS.getString("datereload");
-  datereload.toCharArray(dvreload,datereload.length()+1); 
-  // Инициируем время последней перезагрузки
-  String timereload = NVS.getString("timereload");
-  timereload.toCharArray(tvreload,timereload.length()+1); 
-
-  Serial.print("IP - собственной сети:  ");  Serial.print(hsoftAPIP); Serial.print(" "); Serial.println(soft_ap_ssid);
-  Serial.print("IP - рабочей станции:   ");  Serial.print(hlocalIP);  Serial.print(" "); Serial.println(hssid);
-  Serial.print("Последняя перезагрузка: ");  Serial.print(nvreload);  Serial.print(" ["); Serial.print(dvreload); Serial.print(", "); Serial.print(tvreload); Serial.println("]");
-}
-*/
 // ************************************************************** v17WiFi.h ***

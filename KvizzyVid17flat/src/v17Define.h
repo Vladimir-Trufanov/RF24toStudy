@@ -1,9 +1,9 @@
-/** Arduino, Esp32-CAM ********************************** Vid17flatDefine.h ***
+/** Arduino, Esp32 ******************************************** v17Define.h ***
  * 
  *                 Определить переменные и константы исполнительного приложения 
- *                                    умного хозяйства на контроллере ESP32-CAM
+ *                                        умного хозяйства на контроллере ESP32
  * 
- * v4.5.0, 12.06.2025                                 Автор:      Труфанов В.Е.
+ * v4.5.1, 15.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2024 tve      sla6en9edged             Дата создания: 26.10.2024
 **/
 
@@ -12,6 +12,7 @@
 
 #pragma once            
 #include <Arduino.h>
+#include <ArduinoNvs.h>
 
 // Определяем id текущего контроллера в умном хозяйстве
 #define CONTROLLER 206  // 'Esp32-C3 от подвала'  
@@ -147,10 +148,33 @@ $aSensorsType=[
 ];
 */
 
+// ****************************************************************************
+// *                 Обеспечить хранение учетных данных в NVS                 *
+// ****************************************************************************
+
+uint32_t tReWriteNVS=120000; // интервал перезаписи NVS = 2 мин
+bool res;
+
+uint32_t tPower=millis();    // начальная временная точка отсчета интервала для записи в NVS
+uint32_t Power_duration;     // усредненная длительность задачи vPower (ms)
+uint32_t Pmax_duration;      // максимальная длительность задачи vPower
 
 
+void tPowerInit() 
+{
+  Power_duration = NVS.getInt("Power_duration");    
+  sayln("Power_duration = %ld", Power_duration); 
+  Pmax_duration = NVS.getInt("Pmax_duration");    
+  sayln("Pmax_duration  = %ld", Pmax_duration); 
+}
 
-
+void tPowerSet() 
+{
+  //Power_duration=91;
+  //Pmax_duration=175;
+  res = NVS.setInt("Power_duration", Power_duration);
+  res = NVS.setInt("Pmax_duration", Pmax_duration);
+}
 
 /*
 // Управляем включением задач
@@ -214,4 +238,4 @@ void MimicMCUhangEvent(String NameTask)
 }
 */
 
-// ****************************************************** Vid17flatDefine.h.h ***
+// ************************************************************** v17Define.h ***

@@ -9,6 +9,7 @@
 #pragma once            
 #include <Arduino.h>
 #include "v17WdtTask.h"        
+#include "v17Define.h"        
 
 // Получить значение напряжения источника питания схемы (Вольт)
 float getVbattf();
@@ -19,12 +20,24 @@ void vPower(void* pvParameters)
    {
       // Отмечаем начало нового цикла задачи
       iPower++;
-      uint32_t tTime=millis();
+      uint32_t start = xTaskGetTickCount();
       // Выполняем задачу
       Serial.println("vPower");
       vTaskDelay(500/portTICK_PERIOD_MS);
       // Определяем время работы цикла задачи
-      tPower=millis()-tTime;
+      uint32_t duration = xTaskGetTickCount() - start;
+      Serial.printf("Длительность vPower(): %ld ms\n", duration * portTICK_PERIOD_MS);
+      // Пересчитываем усредненное и максимальное значения
+      Power_duration=((Power_duration+duration)/2);
+      if (duration>Pmax_duration) Pmax_duration=duration;
+      // По истечении периода перезаписи значений сохраняем данные в NVS
+      // и начинаем новый отсчет периода перезаписи
+      uint32_t tTime=millis()-tPower;
+      if (tTime>tReWriteNVS) 
+      {
+        tPowerSet();
+        tPower=millis();
+      }
       // Отмечаем завершение задачи для сторожевого таймера
       finPower = true;
       if (inumber == 3) MimicMCUhangEvent("vPower");   
