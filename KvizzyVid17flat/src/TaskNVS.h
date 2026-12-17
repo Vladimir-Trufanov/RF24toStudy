@@ -13,30 +13,33 @@
 // Структура хранения параметров подключенных задач в NVS
 struct STaskNVS
 {
-  String nameTask;            // имя задачи
-  uint32_t tBase=millis();    // начальная временная точка отсчета интервала для записи в NVS
-  uint32_t Base_duration;     // усредненная длительность задачи vPower (ms)
-  uint32_t Max_duration;      // максимальная длительность задачи vPower
+  String nameTask;        // имя задачи
+  uint32_t tBase;         // начальная временная точка отсчета интервала для записи в NVS (millis();)
+  uint32_t Base_duration; // усредненная длительность задачи vPower (ms)
+  uint32_t Max_duration;  // максимальная длительность задачи vPower
 };
-
-inline STaskNVS taskin[2] = 
-{
-  {"loop",   0, 0, 0},
-  {"vHttps", 0, 0, 0},
-};
+/*
+  // Пример массива параметров задач для хранения
+  STaskNVS taskIn[2] = 
+  {
+    {"loop",   0, 0, 0},
+    {"vHttps", 0, 0, 0},
+  };
+*/
 
 class TTaskNVS
 {
   public:
 
   // Построить объект (конструктор класса)
-  TTaskNVS(STaskNVS task=taskin[2]);
+  TTaskNVS(STaskNVS *arr,  int size);
 
-  void Init(STaskNVS task=taskin[2]);
+  void printReadings(STaskNVS arr[], int size);
 
   private:
 
-  int ii;
+  STaskNVS *arrObj;  // адрес 1 элемента массива параметров задач для хранения
+  int STaskNVSIze;   // размерность массива параметров задач для хранения
 };
 
 /*
@@ -88,6 +91,28 @@ for (int i = 0; i < 10; i++)
 
 Чтобы узнать количество элементов в массиве, используйте sizeof:
 int count = sizeof(sensors) / sizeof(sensors[0]); // 10
+
+В Arduino (C++) массивы передаются в функции по ссылке — функция получает адрес исходного массива, 
+а не его копию. Отдельного оператора & при вызове не нужно: имя массива автоматически 
+преобразуется в указатель на его первый элемент. 
+
+Основной способ (указатель + длина)
+
+// Прототип функции: параметр как указатель на первый элемент + размер
+void modifyArray(int* arr, int size) 
+{
+  for (int i = 0; i < size; i++) 
+  {
+    arr[i] = -arr[i]; // изменяем исходный массив
+  }
+}
+
+// Вызов: передаём имя массива (адрес первого элемента)
+int sensorValues[5] = {10, 20, 30, 40, 50};
+modifyArray(sensorValues, 5);
+Запись int* arr и int arr[] в параметре функции эквивалентны — компилятор в обоих случаях передаёт адрес первого элемента. 
+
+
 
 */
 

@@ -45,10 +45,10 @@ TAttachSNTP oSNTP;
 #include "TaskNVS.h"
 STaskNVS taski[2] = 
 {
-  {"loop",   0, 0, 0},
-  {"vHttps", 0, 0, 0},
+  {"loop",   millis(), 1001, 1002},
+  {"vHttps", millis(), 0, 0},
 };
-TTaskNVS oNVS(taski[2]);
+TTaskNVS oNVS(taski,2);
 
 void setup() 
 {
@@ -68,8 +68,7 @@ void setup()
   pinMode(A0, INPUT); 
   float Vbattf = getVbattf();
   sayln("VCC = %4.2f", Vbattf);
-
-  oNVS.Init(taski[2]);
+  oNVS.printReadings(taski, 2); 
 } 
 
 void loop() 

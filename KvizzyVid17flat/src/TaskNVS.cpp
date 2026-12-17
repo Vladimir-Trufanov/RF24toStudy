@@ -13,15 +13,28 @@
 // ****************************************************************************
 // *                    Построить объект (конструктор класса)                 *
 // ****************************************************************************
-TTaskNVS::TTaskNVS(STaskNVS task)
+TTaskNVS::TTaskNVS(STaskNVS *arr,  int size)
 {
-  ii=7;
+  arrObj=arr;        // привязали к классу массив параметров задач для хранения
+  STaskNVSIze=size;  // запомнили размерность массива
 }
 
-void TTaskNVS::Init(STaskNVS task)
+void TTaskNVS::printReadings(STaskNVS arr[], int size) 
 {
-  Serial.println("Зкшмуе!");
+  for (int i = 0; i < size; i++) 
+  {
+    Serial.println(arr[i].nameTask);
+  }
+  Serial.println("============================");
+  for (int i = 0; i < STaskNVSIze; i++) 
+  {
+    Serial.println(arrObj[i].nameTask);
+    Serial.println(arrObj[i].tBase);
+    Serial.println(arrObj[i].Base_duration);
+    Serial.println(arrObj[i].Max_duration);
+  }
 }
+
 
 
 /*
