@@ -9,13 +9,14 @@
 #pragma once            
 #include <Arduino.h>
 #include <ArduinoNvs.h>
+#include <says.h>
 
 static uint32_t boot_count;  // счетчик перезапусков
 
 // Инициируем переменную начальных loop, в течение которых
 // происходит инициализация системы (StateInit=10, когда система 
 // проинициализирована и начались рабочие циклы)
-volatile int StateInit=0;
+static bool StateInit=true;
 
 // Параметры локальной и собственной сети контроллера для передачи в html
 //char hssid[12];     // не более 11 символов, латиница
@@ -29,13 +30,12 @@ volatile int StateInit=0;
 //char dvreload[12];
 //char tvreload[10];
 
-
 // Определяем число, которое будет считываться в основном цикле
 // с последовательного порта для зацикливания задач
 volatile int inumber;
 
 // Определяем задачи, их флаги для WDT, счетчики времен работы задач и циклов задач, числа зацикливания задачи
-void vBase(void* pvParameters);  volatile bool finBase=false;  uint32_t tBase=millis();  uint32_t iBase=0;  // inumber == 2
+void vBase(void* pvParameters);  volatile bool finBase=false;                            uint32_t iBase=0;  // inumber == 2
 void vHttps(void* pvParameters); volatile bool finHttps=false; uint32_t tHttps=millis(); uint32_t iHttps=0; // inumber == 3
 void vPower(void* pvParameters); volatile bool finPower=false;                           uint32_t iPower=0; // inumber == 4
 /* loop(); */                    volatile bool finLoop=false;  uint32_t tLoop=millis();  uint32_t iLoop=0;  // inumber == 1
@@ -60,7 +60,7 @@ void IRAM_ATTR onTimer()
   portENTER_CRITICAL_ISR(&timerMux);
   // Если еще выполняется инициализация системы, то сразу 
   // устанавливаем заново счетчик сторожевого таймера
-  if (StateInit<10) timerWrite(timer, 0);
+  if (StateInit) timerWrite(timer, 0);
   else
   {
     // Если все задачи завершены хотя бы один раз (флаги завершения всех задач установлены), 
@@ -105,12 +105,14 @@ void iniWdt()
 // ***************************************************************************
 void MimicMCUhangEvent(String NameTask)
 {
-   while (true)
-   {
-      Serial.print(NameTask);
-      Serial.println(": зависание задачи!!!");
-      vTaskDelay(1000/portTICK_PERIOD_MS);
-   }
+  while (true)
+  {
+    char charArray[20];  // заранее выделили буфер
+    NameTask.toCharArray(charArray, sizeof(charArray));
+    say("%s",charArray);
+    sayln(": зависание задачи!!!");
+    vTaskDelay(1000/portTICK_PERIOD_MS);
+  }
 }
 // ****************************************************************************
 // *              Изменить данные о перезагрузках контроллера                 *
@@ -125,7 +127,7 @@ void setReload()
   }
   else 
   {
-    Serial.println("Еще нет данных о перезагрузках контроллера!");
+    sayln("Еще нет данных о перезагрузках контроллера!");
     boot_count = 1; 
   }
   NVS.setInt("boot_count", boot_count);
@@ -142,25 +144,10 @@ void setReload()
   strftime(tvreload, sizeof(tvreload), "%H:%M:%S", &timeinfo);
   String timereload=String(tvreload);
   NVS.setString("timereload", timereload);
-
-  // Выводим обновленную информацию
-
   // Выбираем номер последней перезагрузки
   char nvreload[8];
-  //sprintf(nvreload, "%d", NVS.getInt("boot_count")); 
   sprintf(nvreload, "%lld", NVS.getInt("boot_count")); 
-  // Выбираем дату последней перезагрузки
-  //String datereload = NVS.getString("datereload");
-  //datereload.toCharArray(dvreload,datereload.length()+1); 
-  // Инициируем время последней перезагрузки
-  //String timereload = NVS.getString("timereload");
-  //timereload.toCharArray(tvreload,timereload.length()+1); 
-
-  //Serial.print("IP - собственной сети:  ");  Serial.print(hsoftAPIP); Serial.print(" "); Serial.println(soft_ap_ssid);
-  //Serial.print("IP - рабочей станции:   ");  Serial.print(hlocalIP);  Serial.print(" "); Serial.println(hssid);
-  
-  Serial.print("Последняя перезагрузка: ");  Serial.print(nvreload);  
-  Serial.print(" ["); Serial.print(dvreload); Serial.print(", "); Serial.print(tvreload); Serial.println("]");
+  sayln("\nПоследняя перезагрузка: %s [%s, %s]",nvreload,dvreload,tvreload);
 }
 
 // *********************************************************** v17WdtTask.h ***

@@ -26,7 +26,7 @@ void vPower(void* pvParameters)
       vTaskDelay(500/portTICK_PERIOD_MS);
       // Определяем время работы цикла задачи
       uint32_t duration = xTaskGetTickCount() - start;
-      Serial.printf("Длительность vPower(): %ld ms\n", duration * portTICK_PERIOD_MS);
+      // Serial.printf("Длительность vPower(): %ld ms\n", duration * portTICK_PERIOD_MS);
       // Пересчитываем усредненное и максимальное значения
       Power_duration=((Power_duration+duration)/2);
       if (duration>Pmax_duration) Pmax_duration=duration;

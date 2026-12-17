@@ -152,13 +152,14 @@ $aSensorsType=[
 // *                 Обеспечить хранение учетных данных в NVS                 *
 // ****************************************************************************
 
-uint32_t tReWriteNVS=120000; // интервал перезаписи NVS = 2 мин
+uint32_t tReWriteNVS=12000; // интервал перезаписи NVS = 2 мин
 bool res;
 
 uint32_t tPower=millis();    // начальная временная точка отсчета интервала для записи в NVS
 uint32_t Power_duration;     // усредненная длительность задачи vPower (ms)
 uint32_t Pmax_duration;      // максимальная длительность задачи vPower
 
+uint32_t tBase=millis(); uint32_t Base_duration; uint32_t Basemax_duration;
 
 void tPowerInit() 
 {
@@ -174,6 +175,20 @@ void tPowerSet()
   //Pmax_duration=175;
   res = NVS.setInt("Power_duration", Power_duration);
   res = NVS.setInt("Pmax_duration", Pmax_duration);
+}
+
+void tBaseInit() 
+{
+  Base_duration = NVS.getInt("Base_duration");    
+  sayln("Base_duration = %ld", Base_duration); 
+  Basemax_duration = NVS.getInt("Basemax_duration");    
+  sayln("Basemax_duration  = %ld", Basemax_duration); 
+}
+
+void tBaseSet() 
+{
+  res = NVS.setInt("Base_duration", Base_duration);
+  res = NVS.setInt("Basemax_duration", Basemax_duration);
 }
 
 /*

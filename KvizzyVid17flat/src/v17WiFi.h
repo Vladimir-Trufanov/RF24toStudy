@@ -2,7 +2,7 @@
  * 
  *                                         Обслужить действия, связанные с WiFi
  * 
- * v1.1.3, 13.12.2026                                 Автор:      Труфанов В.Е.
+ * v1.1.4, 16.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 26.02.2026
  * 
 **/
@@ -15,10 +15,11 @@
 #include <WiFiMulti.h>
 #include <says.h>
 
-static bool isWiFi=false;          // true - WiFi подключен
+WiFiMulti wifiMulti;
+static bool isWiFi=false; // true - WiFi подключен
 
-// Проинициализировать ESP_NOW
-void ini_Esp_Now(); 
+// Проверить установленный режим работы в сети WiFi              
+WiFiMode_t is_WiFi_mode(); 
 // Обработать событие WiFi
 void onWiFiEvent(WiFiEvent_t event, WiFiEventInfo_t info); 
 // Вывести причину разрыва связи WiFi
@@ -26,7 +27,7 @@ void onWiFiSay(uint8_t discon_reason);
 // Извлечь информацию о текущем времени и вывести ее в отформатированном виде
 void printTime(); 
 // Подключиться к одной из назначенных сетей 
-void WiFi_connect(WiFiMulti wifiMulti, const char* mess="Ожидание подключения к WiFi ..."); 
+void WiFi_connect(const char* mess="Ожидание подключения к WiFi ..."); 
 
 // ****************************************************************************
 // *                           Обработать событие WiFi                        *
@@ -164,17 +165,35 @@ void printTime()
 // ****************************************************************************
 // *               Подключиться к одной из назначенных сетей                  *
 // ****************************************************************************
-void WiFi_connect(WiFiMulti wifiMulti, const char* mess) 
+void WiFi_connect(const char* mess) 
 {
+  // Устанавливаем режим станции
+  WiFiMode_t currentMode = is_WiFi_mode();
+  if (currentMode != WIFI_STA) WiFi.mode(WIFI_STA);
+  // Включаем обработку события отсоединения с WiFi 
+  // (для того, тобы обработать событие Wi-Fi через WiFi.onEvent() подключаем отдельную функцию, 
+  // которая будет реагировать на конкретное событие, и регистрируем её с помощью метода onEvent().
+  // Метод onEvent() принимает два аргумента. Функция-обработчик. Это функция, которая будет вызвана 
+  // при возникновении события. Идентификатор события (опционально). Если указать конкретный тип события, 
+  // обработчик вызовется только для него. Если не указывать — функция будет реагировать на все события.
+  // Внутри функции-обработчика определяется, какое именно событие произошло, и какие действия должны выполниться)
+  WiFi.onEvent(onWiFiEvent, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+  // Назначаем сети для подключения по WiFi
+  wifiMulti.addAP("OPPO A9 2020",  "b277a4ee84e8");
+  wifiMulti.addAP("TP-Link_B394",  "18009217");
+  wifiMulti.addAP("tve-DESKTOP",   "Ue18-647");
+  wifiMulti.addAP("tve-MONOBLOCK", "Ue18-647");
+  wifiMulti.addAP("linksystve",    "X93K6KQ6WF");
+  wifiMulti.addAP("GoshaIMila",    "t1s2wde4bE");
+  // Подключаемся к сети
   say(mess);
   isWiFi=false; 
-  // Подключаемся к сети
   while ((wifiMulti.run() != WL_CONNECTED)) 
   {
     say(".");
     vTaskDelay(50/portTICK_PERIOD_MS);
   }
-  Serial.println(" ");
+  sayln(" ");
   // Выводим информацию по сети в последовательный порт и на периферию
   char wifiChar[32];                               // зарезервировали буфер для SSID и localIP
   String wifiStr = WiFi.SSID();                    // получили SSID в виде объекта String
@@ -189,6 +208,18 @@ void WiFi_connect(WiFiMulti wifiMulti, const char* mess)
   sayln("IP адрес: %s",wifiChar);
   vTaskDelay(1000/portTICK_PERIOD_MS);              // задержка, чтобы было видно на экране 
   isWiFi=true;
+}
+// ****************************************************************************
+// *           Проверить установленный режим работы в сети WiFi               *
+// ****************************************************************************
+WiFiMode_t is_WiFi_mode() 
+{
+  WiFiMode_t currentMode = WiFi.getMode();
+  if (currentMode == WIFI_STA)         sayln("Режим: станция (клиент)")
+  else if (currentMode == WIFI_AP)     sayln("Режим: точка доступа (AP)")
+  else if (currentMode == WIFI_AP_STA) sayln("Режим: станция + AP (одновременная работа)")
+  else                                 sayln("Режим: выключен (WIFI_OFF)");
+  return currentMode;
 }
 
 // ************************************************************** v17WiFi.h ***

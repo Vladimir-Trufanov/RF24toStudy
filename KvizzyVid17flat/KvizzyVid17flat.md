@@ -5,6 +5,10 @@
 > ***Днем следует подавать дополнительное питание 5В,2А на контакт Vin (***5V0***).***
 
 
+#### quick setup and multi[ple] loop - быстрый setup и многократный loop
+
+Промежуточный уровень строится на базе ***ESP32-S***: один короткий setup с созданием сторожевого прерывания и затем за несколько действий в loop инициируется вся система - [***QSAML***](#) - quicksetup and multiloop.
+
 
 ```
 CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/nodemcu-32s.html
