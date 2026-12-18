@@ -14,10 +14,11 @@
 // ****************************************************************************
 // *                    Построить объект (конструктор класса)                 *
 // ****************************************************************************
-TTaskNVS::TTaskNVS(STaskNVS *arr,  int size)
+TTaskNVS::TTaskNVS(STaskNVS *arr,  int size, uint32_t ReWrite)
 {
-  arrObj=arr;        // привязали к классу массив параметров задач для хранения
-  STaskNVSIze=size;  // запомнили размерность массива
+  arrObj=arr;          // привязали к классу массив параметров задач для хранения
+  STaskNVSIze=size;    // запомнили размерность массива
+  ReWriteNVS=ReWrite;  // переопределили интервал перезаписи NVS (по умолчанию 2 мин)
 }
 
 void TTaskNVS::printReadings(STaskNVS arr[]) 
@@ -55,33 +56,16 @@ void TTaskNVS::Init()
 }
 */
 
-/*
-void TTaskNVS::SetTask(String nameTaskIn, uint32_t tBaseIn, uint32_t Base_duration, uint32_t Max_duration) 
-{
-  bool isSet=false;  // false - имя задачи не найдено, замена не выполнена
-  for (int i = 0; i < STaskNVSIze; i++) 
-  {
-    // Cохраняем параметры параметры по указанной задаче
-    if (arrObj[i].nameTask)
-    Serial.println(arrObj[i].nameTask);
-    Serial.println(arrObj[i].tBase);
-    Serial.println(arrObj[i].Base_duration);
-    Serial.println(arrObj[i].Max_duration);
-  }
-  //Power_duration=91;
-  //Pmax_duration=175;
-  res = NVS.setInt("Power_duration", Power_duration);
-  res = NVS.setInt("Pmax_duration", Pmax_duration);
-}
-*/
-
-void TTaskNVS::Start(String nameTaskIn) 
+void TTaskNVS::Start(char nameTaskIn[10]) 
 {
   bool isSet=false;  // false - имя задачи не найдено, Start не выполнен
   for (int i = 0; i < STaskNVSIze; i++) 
   {
+    //Serial.print(arrObj[i].nameTask); 
+    //Serial.print(" <> ");
+    //Serial.println(nameTaskIn);
     // Cохраняем параметры параметры по указанной задаче
-    if (arrObj[i].nameTask == nameTaskIn)
+    if (String(arrObj[i].nameTask) == String(nameTaskIn))
     {
       arrObj[i].start = xTaskGetTickCount();
       isSet=true;
@@ -95,15 +79,14 @@ void TTaskNVS::Start(String nameTaskIn)
   }
 }
 
-void TTaskNVS::End(String nameTaskIn) 
+void TTaskNVS::End(char nameTaskIn[10]) 
 {
   bool isSet=false;  // false - имя задачи не найдено, End не выполнен
   for (int i = 0; i < STaskNVSIze; i++) 
   {
     // Cохраняем параметры параметры по указанной задаче
-    if (arrObj[i].nameTask == nameTaskIn)
+    if (String(arrObj[i].nameTask) == String(nameTaskIn))
     {
-      //arrObj[i].start = xTaskGetTickCount();
       // Определяем время работы цикла задачи
       uint32_t duration = xTaskGetTickCount() - arrObj[i].start;
       Serial.printf("Длительность nameTaskIn: %ld ms\n", duration * portTICK_PERIOD_MS);
@@ -114,14 +97,13 @@ void TTaskNVS::End(String nameTaskIn)
       Serial.printf("Максимальное nameTaskIn: %ld ms\n", arrObj[i].Max_duration * portTICK_PERIOD_MS);
       // По истечении периода перезаписи значений сохраняем данные в NVS
       // и начинаем новый отсчет периода перезаписи
-      /*
-      uint32_t tTime=millis()-tPower;
-      if (tTime>tReWriteNVS) 
+      uint32_t tTime=millis()-arrObj[i].tBase;
+      if (tTime>ReWriteNVS) 
       {
-        tPowerSet();
-        tPower=millis();
+        Serial.println("Перезаписываем интервалы");
+        //tPowerSet();
+        arrObj[i].tBase=millis();
       }
-      */
       isSet=true;
       break;
     }
@@ -133,6 +115,44 @@ void TTaskNVS::End(String nameTaskIn)
   }
 }
 
+/*
+void TTaskNVS::TaskSet(char[10] nameTaskIn, uint32_t Base_durationIn, uint32_t Max_durationIn) 
+{
+  bool isSet=false;  // false - имя задачи не найдено, замена не выполнена
+  for (int i = 0; i < STaskNVSIze; i++) 
+  {
+    // Cохраняем параметры параметры по указанной задаче
+    if (arrObj[i].nameTask == nameTaskIn)
+    {
+      //bool res = NVS.setInt("Power_duration", Power_duration);
+      //res = NVS.setInt("Pmax_duration", Pmax_duration);
+    }
+
+    / *
+    // Cохраняем параметры параметры по указанной задаче
+    if (arrObj[i].nameTask)
+    Serial.println(arrObj[i].nameTask);
+    Serial.println(arrObj[i].tBase);
+    Serial.println(arrObj[i].Base_duration);
+    Serial.println(arrObj[i].Max_duration);
+    * /
+  }
+  //Power_duration=91;
+  //Pmax_duration=175;
+  //res = NVS.setInt("Power_duration", Power_duration);
+  //res = NVS.setInt("Pmax_duration", Pmax_duration);
+}
+*/
+
+/*
+void tPowerSet() 
+{
+  //Power_duration=91;
+  //Pmax_duration=175;
+  res = NVS.setInt("Power_duration", Power_duration);
+  res = NVS.setInt("Pmax_duration", Pmax_duration);
+}
+*/
 
 
 

@@ -13,7 +13,7 @@
 // Структура хранения параметров подключенных задач в NVS
 struct STaskNVS
 {
-  String nameTask;        // имя задачи
+  char nameTask[10];      // имя задачи
   uint32_t start;         // начало отсчета времени цикла задачи в тиках таймера: xTaskGetTickCount();
   uint32_t tBase;         // начальная временная точка отсчета интервала для записи в NVS: millis();
   uint32_t Base_duration; // усредненная длительность задачи vPower (ms)
@@ -23,8 +23,8 @@ struct STaskNVS
   // Пример массива параметров задач для хранения
   STaskNVS taskIn[2] = 
   {
-    {"loop",   xTaskGetTickCount(), millis(), 0, 0},
-    {"vHttps", xTaskGetTickCount(), millis(), 0, 0},
+    {"loop",   0, 0, 0, 0},
+    {"vHttps", 0, 0, 0, 0},
   };
 */
 
@@ -33,16 +33,20 @@ class TTaskNVS
   public:
 
   // Построить объект (конструктор класса)
-  TTaskNVS(STaskNVS *arr,  int size);
+  TTaskNVS(STaskNVS *arr,  int size, uint32_t ReWrite=12000);
 
   void printReadings(STaskNVS arr[]);
-  void Start(String nameTaskIn); 
-  void End(String nameTaskIn); 
+  void Start(char nameTaskIn[10]); 
+  void End(char nameTaskIn[10]); 
 
   private:
 
-  STaskNVS *arrObj;  // адрес 1 элемента массива параметров задач для хранения
-  int STaskNVSIze;   // размерность массива параметров задач для хранения
+  STaskNVS *arrObj;    // адрес 1 элемента массива параметров задач для хранения
+  int STaskNVSIze;     // размерность массива параметров задач для хранения
+  uint32_t ReWriteNVS; // интервал перезаписи NVS (по умолчанию 2 мин)
+
+  //void TaskSet(char[10] nameTaskIn, uint32_t tBaseIn, uint32_t Base_durationIn, uint32_t Max_durationIn); 
+
 };
 
 /*

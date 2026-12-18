@@ -41,13 +41,14 @@ TAttachSNTP oSNTP;
 
 // Определяем задачи и объект хранения переменных задач в NVS 
 #include "TaskNVS.h"
-#define nameLoop  "loop"    // фоновая основная задача  
-#define nameHttps "vHttps"  // отправка сообщений из очереди на сайт    
+
+char nameLoop[10]  = "loop";    // фоновая основная задача  
+char nameHttps[10] = "vHttps";  // отправка сообщений из очереди на сайт    
 
 STaskNVS taski[2] = 
 {
-  {nameLoop,  xTaskGetTickCount(), millis(), 0, 0},
-  {nameHttps, xTaskGetTickCount(), millis(), 0, 0},
+  {"loop",   0, 0, 0, 0},
+  {"vHttps", 0, 0, 0, 0},
 };
 TTaskNVS oNVS(taski,2);
 
@@ -164,8 +165,6 @@ void loop()
   sayln("Loop = %ld", iLoop);
 
   oNVS.End(nameLoop); 
-
-
 
   vTaskDelay(1500/portTICK_PERIOD_MS);
   // Определяем время работы цикла задачи
