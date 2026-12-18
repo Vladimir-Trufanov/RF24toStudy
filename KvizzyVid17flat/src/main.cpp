@@ -72,6 +72,7 @@ void setup()
   sayln("VCC = %4.2f", Vbattf);
 
   oNVS.printReadings(taski); 
+  oNVS.Init("loop"); 
 } 
 
 void loop() 

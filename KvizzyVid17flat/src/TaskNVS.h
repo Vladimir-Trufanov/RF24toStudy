@@ -38,14 +38,17 @@ class TTaskNVS
   void printReadings(STaskNVS arr[]);
   void Start(char nameTaskIn[10]); 
   void End(char nameTaskIn[10]); 
+  void Init(char nameTaskIn[10]); 
 
   private:
 
   STaskNVS *arrObj;    // адрес 1 элемента массива параметров задач для хранения
   int STaskNVSIze;     // размерность массива параметров задач для хранения
   uint32_t ReWriteNVS; // интервал перезаписи NVS (по умолчанию 2 мин)
+  char nameVar[14];    // имя переменной для хранения
 
-  //void TaskSet(char[10] nameTaskIn, uint32_t tBaseIn, uint32_t Base_durationIn, uint32_t Max_durationIn); 
+  void TaskSet(char nameTaskIn[10], uint32_t Base_durationIn, uint32_t Max_durationIn); 
+  char* setName(char nameTaskIn[10], char nameVarIn[5]);
 
 };
 

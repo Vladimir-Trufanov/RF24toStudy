@@ -7,7 +7,8 @@
  * 
 **/
 
-#include "Arduino.h"
+#include <Arduino.h>
+#include <ArduinoNvs.h>
 #include "TaskNVS.h" 
 //#include "says.h"
 
@@ -100,8 +101,8 @@ void TTaskNVS::End(char nameTaskIn[10])
       uint32_t tTime=millis()-arrObj[i].tBase;
       if (tTime>ReWriteNVS) 
       {
-        Serial.println("Перезаписываем интервалы");
-        //tPowerSet();
+        Serial.print("Перезаписываем интервалы: ");
+        TaskSet(arrObj[i].nameTask, arrObj[i].Base_duration, arrObj[i].Max_duration); 
         arrObj[i].tBase=millis();
       }
       isSet=true;
@@ -115,103 +116,87 @@ void TTaskNVS::End(char nameTaskIn[10])
   }
 }
 
-/*
-void TTaskNVS::TaskSet(char[10] nameTaskIn, uint32_t Base_durationIn, uint32_t Max_durationIn) 
+void TTaskNVS::TaskSet(char nameTaskIn[10], uint32_t Base_durationIn, uint32_t Max_durationIn) 
 {
   bool isSet=false;  // false - имя задачи не найдено, замена не выполнена
   for (int i = 0; i < STaskNVSIze; i++) 
   {
     // Cохраняем параметры параметры по указанной задаче
-    if (arrObj[i].nameTask == nameTaskIn)
+    if (String(arrObj[i].nameTask) == String(nameTaskIn))
     {
-      //bool res = NVS.setInt("Power_duration", Power_duration);
-      //res = NVS.setInt("Pmax_duration", Pmax_duration);
+      bool res = NVS.setInt(setName(arrObj[i].nameTask, "Base"), Base_durationIn);
+      Serial.print(setName(arrObj[i].nameTask, "Base"));
+      Serial.print(" = "); Serial.print(Base_durationIn); Serial.print(" ");
+      if (!res)
+      {
+        Serial.print("Ошибка NVS.setInt для переменной "); Serial.println(nameVar);
+      }
+      res = NVS.setInt(setName(arrObj[i].nameTask, "Max"), Max_durationIn);
+      Serial.print(setName(arrObj[i].nameTask, "Max"));
+      Serial.print(" = "); Serial.print(Max_durationIn); Serial.println(" ");
+      if (!res)
+      {
+        Serial.print("Ошибка NVS.setInt для переменной "); Serial.println(nameVar);
+      }
+
+      Init(arrObj[i].nameTask); 
+
+
+
+      isSet=true;
+      break;
     }
-
-    / *
-    // Cохраняем параметры параметры по указанной задаче
-    if (arrObj[i].nameTask)
-    Serial.println(arrObj[i].nameTask);
-    Serial.println(arrObj[i].tBase);
-    Serial.println(arrObj[i].Base_duration);
-    Serial.println(arrObj[i].Max_duration);
-    * /
   }
-  //Power_duration=91;
-  //Pmax_duration=175;
-  //res = NVS.setInt("Power_duration", Power_duration);
-  //res = NVS.setInt("Pmax_duration", Pmax_duration);
+  //if (!isSet) sayln("Имя задачи %s не найдено, Start не выполнен",nameTaskIn);
+  if (!isSet) 
+  {
+    Serial.print("TaskSet не выполнен, не найдено имя задачи: "); Serial.println(nameTaskIn);
+  }
 }
-*/
+
+char* TTaskNVS::setName(char nameTaskIn[10], char nameVarIn[5])
+{
+  memset(nameVar,'\0',14); 
+  strcat(nameVar,nameTaskIn); 
+  strcat(nameVar,nameVarIn); 
+  return nameVar;
+}
+
+void TTaskNVS::Init(char nameTaskIn[10]) 
+{
+  bool isSet=false;  // false - имя задачи не найдено, замена не выполнена
+  for (int i = 0; i < STaskNVSIze; i++) 
+  {
+    // Cохраняем параметры параметры по указанной задаче
+    if (String(arrObj[i].nameTask) == String(nameTaskIn))
+    {
+      Serial.print("Выбираем интервалы: ");
+      arrObj[i].Base_duration = NVS.getInt(setName(arrObj[i].nameTask, "Base"));    
+      Serial.print(setName(arrObj[i].nameTask, "Base"));
+      Serial.print(" = "); Serial.print(arrObj[i].Base_duration); Serial.print(" ");
+
+      arrObj[i].Max_duration = NVS.getInt(setName(arrObj[i].nameTask, "Max"));    
+      Serial.print(setName(arrObj[i].nameTask, "Max"));
+      Serial.print(" = "); Serial.print(arrObj[i].Max_duration); Serial.println(" ");
+      isSet=true;
+      break;
+    }
+  }
+  //if (!isSet) sayln("Имя задачи %s не найдено, Start не выполнен",nameTaskIn);
+  if (!isSet) 
+  {
+    Serial.print("Init не выполнен, не найдено имя задачи: "); Serial.println(nameTaskIn);
+  }
+}
 
 /*
-void tPowerSet() 
+void tPowerInit() 
 {
-  //Power_duration=91;
-  //Pmax_duration=175;
-  res = NVS.setInt("Power_duration", Power_duration);
-  res = NVS.setInt("Pmax_duration", Pmax_duration);
+  Power_duration = NVS.getInt("Power_duration");    
+  sayln("Power_duration = %ld", Power_duration); 
+  Pmax_duration = NVS.getInt("Pmax_duration");    
+  sayln("Pmax_duration  = %ld", Pmax_duration); 
 }
 */
 
-
-
-
-
-
-
-/*
-// ****************************************************************************
-// *                    Построить объект (конструктор класса)                 *
-// ****************************************************************************
-TMems::TMems(int i)
-{
-  ii=i;
-}
-// ****************************************************************************
-// *                        Зафиксировать состояние памяти                    *
-// ****************************************************************************
-void TMems::Fix()
-{
-  HeapSize  = ESP.getHeapSize();
-  FreeHeap  = ESP.getFreeHeap();
-  PsramSize = ESP.getPsramSize();
-  FreePsram = ESP.getFreePsram();
-}
-// ****************************************************************************
-// *                          Показать изменения в памяти                     *
-// ****************************************************************************
-void TMems::Diff()
-{
-  CurFreeHeap  = ESP.getFreeHeap();
-  CurFreePsram = ESP.getFreePsram();
-  
-  //Serial.println("");
-  printf("Доступная память в куче:         %u\n", FreeHeap);
-  printf("Оставшаяся память в куче:        %u\n", CurFreeHeap);
-  printf("Доступная память уменьшилась на: %u\n\n", FreeHeap-CurFreeHeap);
-  
-  //printf("Количество свободной PSRAM:      %d\n", FreePsram);
-  //printf("Оставшаяся свободная PSRAM:      %d\n", CurFreePsram);
-  //printf("Свободная PSRAM уменьшилась на:  %u\n\n", FreePsram-CurFreePsram);
-}
-// ****************************************************************************
-// *                          Показать память в моменте                       *
-// ****************************************************************************
-void TMems::View()
-{
-  printf("Оставшаяся память в куче:        %lu\n", ESP.getFreeHeap());
-  printf("Оставшаяся свободная PSRAM:      %ld\n", ESP.getFreePsram());
-}
-// ****************************************************************************
-// *                 Показать зафиксированную информацию по памяти            *
-// ****************************************************************************
-void TMems::FixView()
-{
-  printf("Общий размер ВСТРОЕННОЙ памяти:  %u\n", HeapSize);
-  printf("Общий размер SPI PSRAM:          %u\n", PsramSize);
-  printf("Доступная память в куче:         %u\n", FreeHeap);
-  printf("Количество свободной PSRAM:      %d\n", FreePsram);
-}
-*/
 // ************************************************************ TaskNVS.cpp ***
