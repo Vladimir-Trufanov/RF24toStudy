@@ -14,10 +14,8 @@ char v17ver[]="v 1.3.2, 16.12.2026";
 #include <ArduinoNvs.h>
 
 #include <WiFi.h>
-//#include <WiFiMulti.h>
-//WiFiMulti wifiMulti;
 #include "v17WiFi.h"
-#include <says.h>
+//#include <says.h>
 #include <ResetReason.h>
 
 // ============================================== 1. Инициировать использование очереди ===
@@ -33,20 +31,23 @@ TQue queMessa;                                                                  
 // Определяем задачи и готовим работу сторожевого таймера 
 #include "v17WdtTask.h"        
 // Подключаем задачи
-#include "v17Base.h"   // 7-3307 принять сообщение нижнего уровня и отправить его в очередь на сайт
-#include "v17Https.h"  // 6-5000 отправить сообщение из очереди на сайт
-#include "v17Power.h"  // 5-3511 определить напряжение питания и отправить его в очередь на сайт
+#include "v17Base.h"     // 7-3307 принять сообщение нижнего уровня и отправить его в очередь на сайт
+#include "v17Https.h"    // 6-5000 отправить сообщение из очереди на сайт
+#include "v17Power.h"    // 5-3511 определить напряжение питания и отправить его в очередь на сайт
 
 // Определяем объект для синхронизации времени 
 #include "AttachSNTP.h"
 TAttachSNTP oSNTP;
 
-// Определяем объект хранения переменных в NVS 
+// Определяем задачи и объект хранения переменных задач в NVS 
 #include "TaskNVS.h"
+#define nameLoop  "loop"    // фоновая основная задача  
+#define nameHttps "vHttps"  // отправка сообщений из очереди на сайт    
+
 STaskNVS taski[2] = 
 {
-  {"loop",   millis(), 1001, 1002},
-  {"vHttps", millis(), 0, 0},
+  {nameLoop,  xTaskGetTickCount(), millis(), 0, 0},
+  {nameHttps, xTaskGetTickCount(), millis(), 0, 0},
 };
 TTaskNVS oNVS(taski,2);
 
@@ -68,15 +69,17 @@ void setup()
   pinMode(A0, INPUT); 
   float Vbattf = getVbattf();
   sayln("VCC = %4.2f", Vbattf);
-  oNVS.printReadings(taski, 2); 
+
+  oNVS.printReadings(taski); 
 } 
 
 void loop() 
 {
   // Отмечаем начало нового цикла 
   iLoop++;
+  oNVS.Start(nameLoop); 
+
   uint32_t tTime=millis();
-  
   // Считываем с последовательного порта целое число
   // (так как в зависимости от окружения за целым числом может следовать нулевое значение,
   // то отсекаем 0)
@@ -122,7 +125,7 @@ void loop()
   
     xTaskCreatePinnedToCore(  // Принять сообщение нижнего уровня и отправить на сайт 
     vHttps,                   // Task function
-    "vHttps",                 // Task name
+    nameHttps,                // Task name
     4096,                     // Stack size
     NULL,                     // Parameters passed to the task function
     6,                        // Priority
@@ -159,6 +162,11 @@ void loop()
   */
   // Отмечаем завершение работы фонового цикла работы
   sayln("Loop = %ld", iLoop);
+
+  oNVS.End(nameLoop); 
+
+
+
   vTaskDelay(1500/portTICK_PERIOD_MS);
   // Определяем время работы цикла задачи
   tLoop=millis()-tTime;

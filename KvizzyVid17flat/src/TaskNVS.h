@@ -14,7 +14,8 @@
 struct STaskNVS
 {
   String nameTask;        // имя задачи
-  uint32_t tBase;         // начальная временная точка отсчета интервала для записи в NVS (millis();)
+  uint32_t start;         // начало отсчета времени цикла задачи в тиках таймера: xTaskGetTickCount();
+  uint32_t tBase;         // начальная временная точка отсчета интервала для записи в NVS: millis();
   uint32_t Base_duration; // усредненная длительность задачи vPower (ms)
   uint32_t Max_duration;  // максимальная длительность задачи vPower
 };
@@ -22,8 +23,8 @@ struct STaskNVS
   // Пример массива параметров задач для хранения
   STaskNVS taskIn[2] = 
   {
-    {"loop",   0, 0, 0},
-    {"vHttps", 0, 0, 0},
+    {"loop",   xTaskGetTickCount(), millis(), 0, 0},
+    {"vHttps", xTaskGetTickCount(), millis(), 0, 0},
   };
 */
 
@@ -34,7 +35,9 @@ class TTaskNVS
   // Построить объект (конструктор класса)
   TTaskNVS(STaskNVS *arr,  int size);
 
-  void printReadings(STaskNVS arr[], int size);
+  void printReadings(STaskNVS arr[]);
+  void Start(String nameTaskIn); 
+  void End(String nameTaskIn); 
 
   private:
 
@@ -110,43 +113,9 @@ void modifyArray(int* arr, int size)
 // Вызов: передаём имя массива (адрес первого элемента)
 int sensorValues[5] = {10, 20, 30, 40, 50};
 modifyArray(sensorValues, 5);
-Запись int* arr и int arr[] в параметре функции эквивалентны — компилятор в обоих случаях передаёт адрес первого элемента. 
 
-
-
-*/
-
-
-
-
-/*
-class TMems
-{
-  public:
-
-  // Построить объект (конструктор класса)
-  TMems(int i);
-  // Зафиксировать состояние памяти
-  void Fix();
-  // Показать изменения в памяти        
-  void Diff();
-  // Показать память в моменте 
-  void View();
-
-  // Показать начальную информацию по памяти        
-  void FixView();
-   
-  private:
-  
-  int ii;
-  int HeapSize;      // общий размер ВСТРОЕННОЙ памяти
-  int FreeHeap;      // оставшаяся доступная память в куче
-  int CurFreeHeap;   // оставшаяся доступная память в куче на текущий момент
-  int PsramSize;     // общий размер SPI PSRAM
-  int FreePsram;     // количество свободной PSRAM
-  int CurFreePsram;  // количество свободной PSRAM на текущий момент
-  
-};
+Запись int* arr и int arr[] в параметре функции эквивалентны — 
+компилятор в обоих случаях передаёт адрес первого элемента. 
 */
 
 // ************************************************************** TaskNVS.h ***
