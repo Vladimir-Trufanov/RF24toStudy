@@ -5,7 +5,7 @@
 // *         снимать значение напряжения на промежуточном уровне и передавать *
 // *        по Internet WiFi на сайт (выполнять работу промежуточного уровня) * 
 // *                                                                          *
-char v17ver[]="v 1.3.2, 16.12.2026";
+char v17ver[]="v 1.3.3, 19.12.2026";
 // *                                               Автор:       Труфанов В.Е. *
 // * Copyright © 2026 tve                          Дата создания:  19.10.2026 *
 // ****************************************************************************
@@ -39,18 +39,22 @@ TQue queMessa;                                                                  
 #include "AttachSNTP.h"
 TAttachSNTP oSNTP;
 
+/*
 // Определяем задачи и объект хранения переменных задач в NVS 
 #include "TaskNVS.h"
 
 char nameLoop[10]  = "loop";    // фоновая основная задача  
+char nameBase[10]  = "vBase";   // приём сообщений по радио с нижнего уровня   
 char nameHttps[10] = "vHttps";  // отправка сообщений из очереди на сайт    
 
-STaskNVS taski[2] = 
+STaskNVS taski[3] = 
 {
   {"loop",   0, 0, 0, 0},
+  {"vBase",  0, 0, 0, 0},
   {"vHttps", 0, 0, 0, 0},
 };
 TTaskNVS oNVS(taski,2);
+*/
 
 void setup() 
 {
@@ -71,8 +75,9 @@ void setup()
   float Vbattf = getVbattf();
   sayln("VCC = %4.2f", Vbattf);
 
-  oNVS.printReadings(taski); 
-  oNVS.Init("loop"); 
+  oNVS.Init(nameLoop); 
+  oNVS.Init(nameBase); 
+  oNVS.printReadings(); 
 } 
 
 void loop() 
@@ -164,10 +169,11 @@ void loop()
   */
   // Отмечаем завершение работы фонового цикла работы
   sayln("Loop = %ld", iLoop);
-
   oNVS.End(nameLoop); 
 
   vTaskDelay(1500/portTICK_PERIOD_MS);
+
+
   // Определяем время работы цикла задачи
   tLoop=millis()-tTime;
   // Отмечаем завершение задачи для сторожевого таймера

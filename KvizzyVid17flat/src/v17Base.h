@@ -3,7 +3,7 @@
  *                                  Принять сообщение по радио с нижнего уровня 
  *                                            и отправить его в очередь на сайт
  * 
- * v1.0.3, 24.11.2026                                 Автор:      Труфанов В.Е.
+ * v1.0.4, 19.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 14.11.2026
 **/
 
@@ -13,6 +13,8 @@
 #include <RF24.h>     
 #include <Regexp.h>
 #include <ArduinoJson.h>
+
+#include "v17Define.h"
  
 // Для NodeMCU-32S
 RF24 radio(22,5);      // указали номера выводов nRF24L01: CE и CSN
@@ -40,6 +42,8 @@ void vBase(void* pvParameters)
   {
     // Отмечаем начало нового цикла задачи
     iBase++;
+    oNVS.Start(nameBase); 
+
     uint32_t tTime=millis();
     uint32_t start = xTaskGetTickCount();
 
@@ -69,6 +73,8 @@ void vBase(void* pvParameters)
     */
 
     vTaskDelay(500/portTICK_PERIOD_MS);
+    oNVS.End(nameBase); 
+
     // Определяем время работы цикла задачи
     uint32_t duration = xTaskGetTickCount() - start;
     // Serial.printf("Длительность vBase(): %ld ms\n", duration * portTICK_PERIOD_MS);

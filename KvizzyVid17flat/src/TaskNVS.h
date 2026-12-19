@@ -2,7 +2,7 @@
  * 
  *                                   Обеспечить хранение параметров задач в NVS 
  * 
- * v2.0.0, 17.12.2026                                 Автор:      Труфанов В.Е.
+ * v2.0.1, 19.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 17.12.2026
  * 
 **/
@@ -35,7 +35,7 @@ class TTaskNVS
   // Построить объект (конструктор класса)
   TTaskNVS(STaskNVS *arr,  int size, uint32_t ReWrite=12000);
 
-  void printReadings(STaskNVS arr[]);
+  void printReadings();
   void Start(char nameTaskIn[10]); 
   void End(char nameTaskIn[10]); 
   void Init(char nameTaskIn[10]); 

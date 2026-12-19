@@ -22,40 +22,19 @@ TTaskNVS::TTaskNVS(STaskNVS *arr,  int size, uint32_t ReWrite)
   ReWriteNVS=ReWrite;  // переопределили интервал перезаписи NVS (по умолчанию 2 мин)
 }
 
-void TTaskNVS::printReadings(STaskNVS arr[]) 
+void TTaskNVS::printReadings() 
 {
   for (int i = 0; i < STaskNVSIze; i++) 
   {
-    Serial.println(arr[i].nameTask);
+    Serial.println("\n============================");
+    Serial.printf("Задача:                    %s\n",     arrObj[i].nameTask);
+    Serial.printf("Начало времени цикла:      %ld ms\n", arrObj[i].start * portTICK_PERIOD_MS);
+    Serial.printf("Начало интервала записи:   %ld ms\n", arrObj[i].tBase * portTICK_PERIOD_MS);
+    Serial.printf("Длительность цикла:        %ld ms\n", arrObj[i].Base_duration * portTICK_PERIOD_MS);
+    Serial.printf("Максимальная длительность: %ld ms\n", arrObj[i].Max_duration * portTICK_PERIOD_MS);
   }
-  Serial.println("============================");
-  for (int i = 0; i < STaskNVSIze; i++) 
-  {
-    Serial.println(arrObj[i].nameTask);
-    Serial.println(arrObj[i].start);
-    Serial.println(arrObj[i].tBase);
-    Serial.println(arrObj[i].Base_duration);
-    Serial.println(arrObj[i].Max_duration);
-  }
+  Serial.println(" ");
 }
-
-/*
-void TTaskNVS::Init() 
-{
-  for (int i = 0; i < STaskNVSIze; i++) 
-  {
-    Serial.println(arrObj[i].nameTask);
-    Serial.println(arrObj[i].tBase);
-    Serial.println(arrObj[i].Base_duration);
-    Serial.println(arrObj[i].Max_duration);
-  }
-
-  Power_duration = NVS.getInt("Power_duration");    
-  sayln("Power_duration = %ld", Power_duration); 
-  Pmax_duration = NVS.getInt("Pmax_duration");    
-  sayln("Pmax_duration  = %ld", Pmax_duration); 
-}
-*/
 
 void TTaskNVS::Start(char nameTaskIn[10]) 
 {
@@ -90,12 +69,12 @@ void TTaskNVS::End(char nameTaskIn[10])
     {
       // Определяем время работы цикла задачи
       uint32_t duration = xTaskGetTickCount() - arrObj[i].start;
-      Serial.printf("Длительность nameTaskIn: %ld ms\n", duration * portTICK_PERIOD_MS);
+      // Serial.printf("Длительность nameTaskIn: %ld ms\n", duration * portTICK_PERIOD_MS);
       // Пересчитываем усредненное и максимальное значения
       arrObj[i].Base_duration=((arrObj[i].Base_duration+duration)/2);
-      Serial.printf("Среднее      nameTaskIn: %ld ms\n", arrObj[i].Base_duration * portTICK_PERIOD_MS);
+      // Serial.printf("Среднее      nameTaskIn: %ld ms\n", arrObj[i].Base_duration * portTICK_PERIOD_MS);
       if (duration>arrObj[i].Max_duration) arrObj[i].Max_duration=duration;
-      Serial.printf("Максимальное nameTaskIn: %ld ms\n", arrObj[i].Max_duration * portTICK_PERIOD_MS);
+      // Serial.printf("Максимальное nameTaskIn: %ld ms\n", arrObj[i].Max_duration * portTICK_PERIOD_MS);
       // По истечении периода перезаписи значений сохраняем данные в NVS
       // и начинаем новый отсчет периода перезаписи
       uint32_t tTime=millis()-arrObj[i].tBase;
@@ -138,10 +117,8 @@ void TTaskNVS::TaskSet(char nameTaskIn[10], uint32_t Base_durationIn, uint32_t M
       {
         Serial.print("Ошибка NVS.setInt для переменной "); Serial.println(nameVar);
       }
-
+      // При необходимости трассируем параметры, записанные в NVS
       Init(arrObj[i].nameTask); 
-
-
 
       isSet=true;
       break;
@@ -188,15 +165,5 @@ void TTaskNVS::Init(char nameTaskIn[10])
     Serial.print("Init не выполнен, не найдено имя задачи: "); Serial.println(nameTaskIn);
   }
 }
-
-/*
-void tPowerInit() 
-{
-  Power_duration = NVS.getInt("Power_duration");    
-  sayln("Power_duration = %ld", Power_duration); 
-  Pmax_duration = NVS.getInt("Pmax_duration");    
-  sayln("Pmax_duration  = %ld", Pmax_duration); 
-}
-*/
 
 // ************************************************************ TaskNVS.cpp ***

@@ -137,6 +137,7 @@ KvizzyVid17flat
 							.pio\build\nodemcu-32s\libdfc\SPI\SPI.cpp.o
 						.pio\build\nodemcu-32s\libdfc\libSPI.a
 					-src
+						.pio\build\nodemcu-32s\src\main.cpp.o
 						.pio\build\nodemcu-32s\src\TaskNVS.cpp.o
 					.pio\build\nodemcu-32s\.sconsign311.dblite
 					.pio\build\nodemcu-32s\bootloader.bin
@@ -188,29 +189,13 @@ KvizzyVid17flat
 		platformio.ini
 [Open project files]
 0=src\main.cpp
-1=src\v17WdtTask.h
-2=src\v17WiFi.h
-3=src\v17Trass.h
-4=src\TaskNVS.h
-5=src\TaskNVS.cpp
+1=src\TaskNVS.cpp
 [Selected Project Files]
 Main=
 Selected=src\TaskNVS.cpp
 [src\main.cpp]
 TopLine=120
 Caret=3,131
-[src\v17WdtTask.h]
-TopLine=11
-Caret=27,19
-[src\v17WiFi.h]
-TopLine=21
-Caret=6,21
-[src\v17Trass.h]
-TopLine=4
-Caret=1,1
-[src\TaskNVS.h]
-TopLine=1
-Caret=1,1
 [src\TaskNVS.cpp]
-TopLine=1
-Caret=1,1
+TopLine=80
+Caret=2,96
