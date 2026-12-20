@@ -2,7 +2,7 @@
  * 
  *                                   Обеспечить хранение параметров задач в NVS 
  * 
- * v2.0.3, 20.12.2026                                 Автор:      Труфанов В.Е.
+ * v2.1.0, 20.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 17.12.2026
  * 
 **/
@@ -14,6 +14,7 @@
 struct STaskNVS
 {
   char nameTask[10];      // имя задачи
+  uint32_t Cikl;          // счетчик циклов задачи
   uint32_t start;         // начало отсчета времени цикла задачи в тиках таймера: xTaskGetTickCount();
   uint32_t tBase;         // начальная временная точка отсчета интервала для записи в NVS: millis();
   uint32_t Base_duration; // усредненная длительность задачи (ms)
@@ -23,8 +24,8 @@ struct STaskNVS
   // Пример массива параметров задач для хранения
   STaskNVS taskIn[2] = 
   {
-    {"loop",   0, 0, 0, 0},
-    {"vHttps", 0, 0, 0, 0},
+    {"loop",   0, 0, 0, 0, 0},
+    {"vHttps", 0, 0, 0, 0, 0},
   };
 */
 class TTaskNVS
@@ -52,9 +53,8 @@ class TTaskNVS
   int STaskNVSIze;     // размерность массива параметров задач для хранения
   uint32_t ReWriteNVS; // интервал перезаписи NVS (по умолчанию 2 мин)
   char nameVar[14];    // имя переменной для хранения
-  // Перезаписать в NVS текущие значения параметров задачи:    
-  // усредненное и максимальное времена циклов задачи     
-  void TaskSet(char nameTaskIn[10], uint32_t Base_durationIn, uint32_t Max_durationIn); 
+  // Перезаписать в NVS текущие значения параметров задачи    
+  void TaskSet(char nameTaskIn[10]); 
   // Cформировать из имени задачи и имени переменной имя параметра в NVS 
   char* setName(char nameTaskIn[10], char nameVarIn[5]);
 };

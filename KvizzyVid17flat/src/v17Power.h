@@ -2,7 +2,7 @@
  * 
  *              Определить напряжение питания и отправить его в очередь на сайт 
  * 
- * v1.0.1, 18.11.2026                                 Автор:      Труфанов В.Е.
+ * v1.1.0, 20.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 14.11.2026
 **/
 
@@ -19,11 +19,16 @@ void vPower(void* pvParameters)
    for ( ;; )
    {
       // Отмечаем начало нового цикла задачи
-      iPower++;
-      uint32_t start = xTaskGetTickCount();
+      oNVS.Start(namePower); 
       // Выполняем задачу
       Serial.println("vPower");
-      vTaskDelay(500/portTICK_PERIOD_MS);
+      
+      // Отмечаем завершение задачи для сторожевого таймера
+      finPower = true;
+      if (inumber == 3) MimicMCUhangEvent("vPower");   
+      vTaskDelay(2700/portTICK_PERIOD_MS);
+      
+      /*
       // Определяем время работы цикла задачи
       uint32_t duration = xTaskGetTickCount() - start;
       // Serial.printf("Длительность vPower(): %ld ms\n", duration * portTICK_PERIOD_MS);
@@ -38,9 +43,9 @@ void vPower(void* pvParameters)
         tPowerSet();
         tPower=millis();
       }
-      // Отмечаем завершение задачи для сторожевого таймера
-      finPower = true;
-      if (inumber == 3) MimicMCUhangEvent("vPower");   
+      */
+      // Завершаем цикл задачи
+      oNVS.End(namePower); 
    }
 }
 

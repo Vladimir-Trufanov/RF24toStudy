@@ -92,7 +92,6 @@ rLKpZTgxlz/h9YmoUDYOqmVlozQ7/gAi2noRPn25Bk0ZSugyHWxZcUvM0j2TF5XX
 )string_literal";
 
 char tBuffer[128]; // буфер сообщения на 127 символов и завершающий ноль
-
 int HostQuery(String parm); 
 
 void vHttps(void* pvParameters) 
@@ -100,9 +99,7 @@ void vHttps(void* pvParameters)
    for ( ;; )
    {
       // Отмечаем начало нового цикла задачи
-      iHttps++;
-      uint32_t tTime=millis();
-      
+      oNVS.Start(nameHttps); 
       // Выполняем задачу
       Serial.println("vHttps");
 
@@ -132,12 +129,12 @@ void vHttps(void* pvParameters)
         HostQuery(parm);
       }
       */
-      vTaskDelay(5000/portTICK_PERIOD_MS);
-      // Определяем время работы цикла задачи
-      tHttps=millis()-tTime;
       // Отмечаем завершение задачи для сторожевого таймера
       finHttps = true;
       if (inumber == 4) MimicMCUhangEvent("vHttps");   
+      vTaskDelay(5000/portTICK_PERIOD_MS);
+      // Завершаем цикл задачи
+      oNVS.End(nameHttps); 
    }
 }
 

@@ -5,7 +5,7 @@
 // *         снимать значение напряжения на промежуточном уровне и передавать *
 // *        по Internet WiFi на сайт (выполнять работу промежуточного уровня) * 
 // *                                                                          *
-char v17ver[]="v 1.3.3, 19.12.2026";
+char v17ver[]="v 1.3.4, 20.12.2026";
 // *                                               Автор:       Труфанов В.Е. *
 // * Copyright © 2026 tve                          Дата создания:  19.10.2026 *
 // ****************************************************************************
@@ -49,27 +49,23 @@ void setup()
   // Инициализируем ESP_NOW (TEsparTools/says.h)
   ini_Esp_Now(); 
   sayln(v17ver);
-  // Выбираем сохраненные данные в NVS
-  tBaseInit(); 
-  tPowerInit();
   // Назначаем контакт A0 на приём показаний напряжения питания
   // и получаем первое значение напряжения источника питания схемы (Вольт) 
   pinMode(A0, INPUT); 
   float Vbattf = getVbattf();
   sayln("VCC = %4.2f", Vbattf);
-
+  // Выбираем сохраненные данные из NVS
   oNVS.Init(nameLoop); 
   oNVS.Init(nameBase); 
-  oNVS.printReadings(); 
+  oNVS.Init(nameHttps); 
+  oNVS.Init(namePower); 
+  //oNVS.printReadings(); 
 } 
 
 void loop() 
 {
   // Отмечаем начало нового цикла 
-  iLoop++;
   oNVS.Start(nameLoop); 
-
-  uint32_t tTime=millis();
   // Считываем с последовательного порта целое число
   // (так как в зависимости от окружения за целым числом может следовать нулевое значение,
   // то отсекаем 0)
@@ -150,18 +146,12 @@ void loop()
 
   //saymem();
   */
-  // Отмечаем завершение работы фонового цикла работы
-  sayln("Loop = %ld", iLoop);
-  oNVS.End(nameLoop); 
-
-  vTaskDelay(1500/portTICK_PERIOD_MS);
-
-
-  // Определяем время работы цикла задачи
-  tLoop=millis()-tTime;
   // Отмечаем завершение задачи для сторожевого таймера
   finLoop = true;
   if (inumber == 1) MimicMCUhangEvent("Loop");   
+  vTaskDelay(1500/portTICK_PERIOD_MS);
+  // Отмечаем завершение работы фонового цикла работы
+  oNVS.End(nameLoop); 
 }
 
 // ******************************************************** KvizzyVid17flat ***

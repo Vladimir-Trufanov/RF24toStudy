@@ -2,7 +2,7 @@
  * 
  *                                   Обеспечить хранение параметров задач в NVS 
  * 
- * v2.0.2, 20.12.2026                                 Автор:      Труфанов В.Е.
+ * v2.1.0, 20.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 17.12.2026
  * 
 **/
@@ -32,7 +32,11 @@ void TTaskNVS::Init(char nameTaskIn[10])
     // Выбираем параметры по указанной задаче
     if (String(arrObj[i].nameTask) == String(nameTaskIn))
     {
-      Serial.print("Выбираем интервалы: ");
+      Serial.print("Выбираем интервалы и счетчик циклов: ");
+      arrObj[i].Cikl = NVS.getInt(setName(arrObj[i].nameTask, "Cikl"));    
+      Serial.print(setName(arrObj[i].nameTask, "Cikl"));
+      Serial.print(" = "); Serial.print(arrObj[i].Cikl); Serial.print(" ");
+
       arrObj[i].Base_duration = NVS.getInt(setName(arrObj[i].nameTask, "Base"));    
       Serial.print(setName(arrObj[i].nameTask, "Base"));
       Serial.print(" = "); Serial.print(arrObj[i].Base_duration); Serial.print(" ");
@@ -58,6 +62,7 @@ void TTaskNVS::printReadings()
   {
     Serial.println("\n============================");
     Serial.printf("Задача:                    %s\n",     arrObj[i].nameTask);
+    Serial.printf("Цикл:                      %ld\n",    arrObj[i].Cikl);
     Serial.printf("Начало времени цикла:      %ld ms\n", arrObj[i].start * portTICK_PERIOD_MS);
     Serial.printf("Начало интервала записи:   %ld ms\n", arrObj[i].tBase * portTICK_PERIOD_MS);
     Serial.printf("Длительность цикла:        %ld ms\n", arrObj[i].Base_duration * portTICK_PERIOD_MS);
@@ -78,6 +83,7 @@ void TTaskNVS::Start(char nameTaskIn[10])
     //Serial.println(nameTaskIn);
     if (String(arrObj[i].nameTask) == String(nameTaskIn))
     {
+      arrObj[i].Cikl++;    
       arrObj[i].start = xTaskGetTickCount();
       isSet=true;
       break;
@@ -114,7 +120,7 @@ void TTaskNVS::End(char nameTaskIn[10])
       if (tTime>ReWriteNVS) 
       {
         Serial.print("Перезаписываем интервалы: ");
-        TaskSet(arrObj[i].nameTask, arrObj[i].Base_duration, arrObj[i].Max_duration); 
+        TaskSet(arrObj[i].nameTask); 
         // При отладке проверяем смену значений очисткой
         // Clear(arrObj[i].nameTask); 
         arrObj[i].tBase=millis();
@@ -129,32 +135,38 @@ void TTaskNVS::End(char nameTaskIn[10])
   }
 }
 // ****************************************************************************
-// *            Перезаписать в NVS текущие значения параметров задачи:        *
-// *               усредненное и максимальное времена циклов задачи           *
+// *            Перезаписать в NVS текущие значения параметров задачи         *
 // ****************************************************************************
-void TTaskNVS::TaskSet(char nameTaskIn[10], uint32_t Base_durationIn, uint32_t Max_durationIn) 
+void TTaskNVS::TaskSet(char nameTaskIn[10]) 
 {
   bool isSet=false;  // false - имя задачи не найдено, замена не выполнена
   for (int i = 0; i < STaskNVSIze; i++) 
   {
     if (String(arrObj[i].nameTask) == String(nameTaskIn))
     {
-      bool res = NVS.setInt(setName(arrObj[i].nameTask, "Base"), Base_durationIn);
+      bool res = NVS.setInt(setName(arrObj[i].nameTask, "Base"), arrObj[i].Base_duration);
       Serial.print(setName(arrObj[i].nameTask, "Base"));
-      Serial.print(" = "); Serial.print(Base_durationIn); Serial.print(" ");
+      Serial.print(" = "); Serial.print(arrObj[i].Base_duration); Serial.print(" ");
       if (!res)
       {
         Serial.print("Ошибка NVS.setInt для переменной "); Serial.println(nameVar);
       }
-      res = NVS.setInt(setName(arrObj[i].nameTask, "Max"), Max_durationIn);
+      res = NVS.setInt(setName(arrObj[i].nameTask, "Max"), arrObj[i].Max_duration);
       Serial.print(setName(arrObj[i].nameTask, "Max"));
-      Serial.print(" = "); Serial.print(Max_durationIn); Serial.println(" ");
+      Serial.print(" = "); Serial.print(arrObj[i].Max_duration); Serial.print(" ");
+      if (!res)
+      {
+        Serial.print("Ошибка NVS.setInt для переменной "); Serial.println(nameVar);
+      }
+      res = NVS.setInt(setName(arrObj[i].nameTask, "Cikl"), arrObj[i].Cikl);
+      Serial.print(setName(arrObj[i].nameTask, "Cikl"));
+      Serial.print(" = "); Serial.print(arrObj[i].Cikl); Serial.println(" ");
       if (!res)
       {
         Serial.print("Ошибка NVS.setInt для переменной "); Serial.println(nameVar);
       }
       // При необходимости трассируем параметры, записанные в NVS
-      Init(arrObj[i].nameTask); 
+      // Init(arrObj[i].nameTask); 
 
       isSet=true;
       break;
@@ -184,6 +196,11 @@ void TTaskNVS::Clear(char nameTaskIn[10])
         Serial.print("Ошибка очистки для переменной "); Serial.println(nameVar);
       }
       res = NVS.setInt(setName(arrObj[i].nameTask, "Max"), Zero);
+      if (!res)
+      {
+        Serial.print("Ошибка очистки для переменной "); Serial.println(nameVar);
+      }
+      res = NVS.setInt(setName(arrObj[i].nameTask, "Cikl"), Zero);
       if (!res)
       {
         Serial.print("Ошибка очистки для переменной "); Serial.println(nameVar);

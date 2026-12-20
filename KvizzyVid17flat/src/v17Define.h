@@ -3,7 +3,7 @@
  *                 Определить переменные и константы исполнительного приложения 
  *                  промежуточного уровня умного хозяйства на контроллере ESP32
  * 
- * v4.5.2, 19.12.2026                                 Автор:      Труфанов В.Е.
+ * v4.5.3, 20.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2024 tve      sla6en9edged             Дата создания: 26.10.2024
 **/
 
@@ -158,54 +158,20 @@ $aSensorsType=[
 char nameLoop[10]  = "loop";    // фоновая основная задача  
 char nameBase[10]  = "vBase";   // приём сообщений по радио с нижнего уровня   
 char nameHttps[10] = "vHttps";  // отправка сообщений из очереди на сайт
-#define TaskCount    3          // количество задач с хранением переменных  
+char namePower[10] = "vPower";  // определение напряжение питания и отправка
+#define TaskCount    4          // количество задач с хранением переменных  
 
 STaskNVS taski[TaskCount] = 
 {
-  {"loop",   0, 0, 0, 0},
-  {"vBase",  0, 0, 0, 0},
-  {"vHttps", 0, 0, 0, 0},
+  {"loop",   0, 0, 0, 0, 0},
+  {"vBase",  0, 0, 0, 0, 0},
+  {"vHttps", 0, 0, 0, 0, 0},
+  {"vPower", 0, 0, 0, 0, 0},
 };
 TTaskNVS oNVS(taski,TaskCount);
 
 uint32_t tReWriteNVS=12000; // интервал перезаписи NVS = 2 мин
 bool res;
-
-uint32_t tPower=millis();    // начальная временная точка отсчета интервала для записи в NVS
-uint32_t Power_duration;     // усредненная длительность задачи vPower (ms)
-uint32_t Pmax_duration;      // максимальная длительность задачи vPower
-
-uint32_t tBase=millis(); uint32_t Base_duration; uint32_t Basemax_duration;
-
-void tPowerInit() 
-{
-  Power_duration = NVS.getInt("Power_duration");    
-  sayln("Power_duration = %ld", Power_duration); 
-  Pmax_duration = NVS.getInt("Pmax_duration");    
-  sayln("Pmax_duration  = %ld", Pmax_duration); 
-}
-
-void tPowerSet() 
-{
-  //Power_duration=91;
-  //Pmax_duration=175;
-  res = NVS.setInt("Power_duration", Power_duration);
-  res = NVS.setInt("Pmax_duration", Pmax_duration);
-}
-
-void tBaseInit() 
-{
-  Base_duration = NVS.getInt("Base_duration");    
-  sayln("Base_duration = %ld", Base_duration); 
-  Basemax_duration = NVS.getInt("Basemax_duration");    
-  sayln("Basemax_duration  = %ld", Basemax_duration); 
-}
-
-void tBaseSet() 
-{
-  res = NVS.setInt("Base_duration", Base_duration);
-  res = NVS.setInt("Basemax_duration", Basemax_duration);
-}
 
 /*
 // Управляем включением задач

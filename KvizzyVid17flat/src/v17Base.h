@@ -3,7 +3,7 @@
  *                                  Принять сообщение по радио с нижнего уровня 
  *                                            и отправить его в очередь на сайт
  * 
- * v1.0.4, 19.12.2026                                 Автор:      Труфанов В.Е.
+ * v1.0.5, 20.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 14.11.2026
 **/
 
@@ -41,12 +41,7 @@ void vBase(void* pvParameters)
   for ( ;; )
   {
     // Отмечаем начало нового цикла задачи
-    iBase++;
     oNVS.Start(nameBase); 
-
-    uint32_t tTime=millis();
-    uint32_t start = xTaskGetTickCount();
-
     // Выполняем задачу
     Serial.println("------------------------------------------------vBase");
 
@@ -71,27 +66,12 @@ void vBase(void* pvParameters)
       }
     } 
     */
-
-    vTaskDelay(500/portTICK_PERIOD_MS);
-    oNVS.End(nameBase); 
-
-    // Определяем время работы цикла задачи
-    uint32_t duration = xTaskGetTickCount() - start;
-    // Serial.printf("Длительность vBase(): %ld ms\n", duration * portTICK_PERIOD_MS);
-    // Пересчитываем усредненное и максимальное значения
-    Base_duration=((Base_duration+duration)/2);
-    if (duration>Basemax_duration) Basemax_duration=duration;
-    // По истечении периода перезаписи значений сохраняем данные в NVS
-    // и начинаем новый отсчет периода перезаписи
-    tTime=millis()-tBase;
-    if (tTime>tReWriteNVS) 
-    {
-      tBaseSet();
-      tBase=millis();
-    }
     // Отмечаем завершение задачи для сторожевого таймера
     finBase = true;
     if (inumber == 2) MimicMCUhangEvent("vBase");   
+    vTaskDelay(500/portTICK_PERIOD_MS);
+    // Завершаем цикл задачи
+    oNVS.End(nameBase); 
   }
 }
 

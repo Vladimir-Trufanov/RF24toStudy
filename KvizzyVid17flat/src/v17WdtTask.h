@@ -2,7 +2,7 @@
  * 
  *                    Определить задачи и обеспечить работу сторожевого таймера 
  * 
- * v1.0.2, 21.11.2026                                 Автор:      Труфанов В.Е.
+ * v1.0.3, 20.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 15.11.2026
 **/
 
@@ -34,11 +34,11 @@ static bool StateInit=true;
 // с последовательного порта для зацикливания задач
 volatile int inumber;
 
-// Определяем задачи, их флаги для WDT, счетчики времен работы задач и циклов задач, числа зацикливания задачи
-void vBase(void* pvParameters);  volatile bool finBase=false;                            uint32_t iBase=0;  // inumber == 2
-void vHttps(void* pvParameters); volatile bool finHttps=false; uint32_t tHttps=millis(); uint32_t iHttps=0; // inumber == 3
-void vPower(void* pvParameters); volatile bool finPower=false;                           uint32_t iPower=0; // inumber == 4
-/* loop(); */                    volatile bool finLoop=false;  uint32_t tLoop=millis();  uint32_t iLoop=0;  // inumber == 1
+// Определяем задачи, их флаги для WDT, числа зацикливания задачи
+/* loop(); */                    volatile bool finLoop=false;  // inumber == 1
+void vBase(void* pvParameters);  volatile bool finBase=false;  // inumber == 2
+void vHttps(void* pvParameters); volatile bool finHttps=false; // inumber == 3
+void vPower(void* pvParameters); volatile bool finPower=false; // inumber == 4
 
 // Определяем заголовок для объекта таймера
 hw_timer_t *timer = NULL;

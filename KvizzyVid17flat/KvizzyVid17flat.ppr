@@ -190,12 +190,20 @@ KvizzyVid17flat
 [Open project files]
 0=src\main.cpp
 1=src\TaskNVS.cpp
+2=src\v17Base.h
+3=src\v17WdtTask.h
 [Selected Project Files]
 Main=
-Selected=src\TaskNVS.cpp
+Selected=src\main.cpp
 [src\main.cpp]
-TopLine=120
+TopLine=32
 Caret=3,131
 [src\TaskNVS.cpp]
-TopLine=80
+TopLine=74
 Caret=2,96
+[src\v17Base.h]
+TopLine=11
+Caret=10,44
+[src\v17WdtTask.h]
+TopLine=26
+Caret=90,38
