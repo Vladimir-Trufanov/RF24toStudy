@@ -39,23 +39,6 @@ TQue queMessa;                                                                  
 #include "AttachSNTP.h"
 TAttachSNTP oSNTP;
 
-/*
-// Определяем задачи и объект хранения переменных задач в NVS 
-#include "TaskNVS.h"
-
-char nameLoop[10]  = "loop";    // фоновая основная задача  
-char nameBase[10]  = "vBase";   // приём сообщений по радио с нижнего уровня   
-char nameHttps[10] = "vHttps";  // отправка сообщений из очереди на сайт    
-
-STaskNVS taski[3] = 
-{
-  {"loop",   0, 0, 0, 0},
-  {"vBase",  0, 0, 0, 0},
-  {"vHttps", 0, 0, 0, 0},
-};
-TTaskNVS oNVS(taski,2);
-*/
-
 void setup() 
 {
   Serial.begin(115200);

@@ -2,7 +2,7 @@
  * 
  *                                   Обеспечить хранение параметров задач в NVS 
  * 
- * v2.0.1, 19.12.2026                                 Автор:      Труфанов В.Е.
+ * v2.0.3, 20.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 17.12.2026
  * 
 **/
@@ -16,8 +16,8 @@ struct STaskNVS
   char nameTask[10];      // имя задачи
   uint32_t start;         // начало отсчета времени цикла задачи в тиках таймера: xTaskGetTickCount();
   uint32_t tBase;         // начальная временная точка отсчета интервала для записи в NVS: millis();
-  uint32_t Base_duration; // усредненная длительность задачи vPower (ms)
-  uint32_t Max_duration;  // максимальная длительность задачи vPower
+  uint32_t Base_duration; // усредненная длительность задачи (ms)
+  uint32_t Max_duration;  // максимальная длительность задачи
 };
 /*
   // Пример массива параметров задач для хранения
@@ -27,18 +27,24 @@ struct STaskNVS
     {"vHttps", 0, 0, 0, 0},
   };
 */
-
 class TTaskNVS
 {
   public:
 
   // Построить объект (конструктор класса)
   TTaskNVS(STaskNVS *arr,  int size, uint32_t ReWrite=12000);
-
-  void printReadings();
-  void Start(char nameTaskIn[10]); 
-  void End(char nameTaskIn[10]); 
+  // Проинициализировать (выбрать из NVS) параметры задачи 
   void Init(char nameTaskIn[10]); 
+  // Вывести текущие значения параметров задач 
+  void printReadings();
+  // Начать отсчет интервала работы цикла задачи в тиках 
+  void Start(char nameTaskIn[10]); 
+  // Пересчитать текущие значения параметров задачи:             
+  // усредненное и максимальное времена циклов задачи        
+  void End(char nameTaskIn[10]); 
+  // Обнулить в NVS текущие значения параметров задачи:          
+  // усредненное и максимальное времена циклов задачи           
+  void Clear(char nameTaskIn[10]); 
 
   private:
 
@@ -46,10 +52,11 @@ class TTaskNVS
   int STaskNVSIze;     // размерность массива параметров задач для хранения
   uint32_t ReWriteNVS; // интервал перезаписи NVS (по умолчанию 2 мин)
   char nameVar[14];    // имя переменной для хранения
-
+  // Перезаписать в NVS текущие значения параметров задачи:    
+  // усредненное и максимальное времена циклов задачи     
   void TaskSet(char nameTaskIn[10], uint32_t Base_durationIn, uint32_t Max_durationIn); 
+  // Cформировать из имени задачи и имени переменной имя параметра в NVS 
   char* setName(char nameTaskIn[10], char nameVarIn[5]);
-
 };
 
 /*

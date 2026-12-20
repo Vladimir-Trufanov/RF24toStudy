@@ -2,7 +2,7 @@
  * 
  *                                   Обеспечить хранение параметров задач в NVS 
  * 
- * v2.0.0, 17.12.2026                                 Автор:      Труфанов В.Е.
+ * v2.0.2, 20.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 17.12.2026
  * 
 **/
@@ -21,7 +21,37 @@ TTaskNVS::TTaskNVS(STaskNVS *arr,  int size, uint32_t ReWrite)
   STaskNVSIze=size;    // запомнили размерность массива
   ReWriteNVS=ReWrite;  // переопределили интервал перезаписи NVS (по умолчанию 2 мин)
 }
+// ****************************************************************************
+// *          Проинициализировать (выбрать из NVS) параметры задачи           *
+// ****************************************************************************
+void TTaskNVS::Init(char nameTaskIn[10]) 
+{
+  bool isSet=false;  // false - имя задачи не найдено, инициализация не выполнена
+  for (int i = 0; i < STaskNVSIze; i++) 
+  {
+    // Выбираем параметры по указанной задаче
+    if (String(arrObj[i].nameTask) == String(nameTaskIn))
+    {
+      Serial.print("Выбираем интервалы: ");
+      arrObj[i].Base_duration = NVS.getInt(setName(arrObj[i].nameTask, "Base"));    
+      Serial.print(setName(arrObj[i].nameTask, "Base"));
+      Serial.print(" = "); Serial.print(arrObj[i].Base_duration); Serial.print(" ");
 
+      arrObj[i].Max_duration = NVS.getInt(setName(arrObj[i].nameTask, "Max"));    
+      Serial.print(setName(arrObj[i].nameTask, "Max"));
+      Serial.print(" = "); Serial.print(arrObj[i].Max_duration); Serial.println(" ");
+      isSet=true;
+      break;
+    }
+  }
+  if (!isSet) 
+  {
+    Serial.print("Init не выполнен, не найдено имя задачи: "); Serial.println(nameTaskIn);
+  }
+}
+// ****************************************************************************
+// *                  Вывести текущие значения параметров задач               *
+// ****************************************************************************
 void TTaskNVS::printReadings() 
 {
   for (int i = 0; i < STaskNVSIze; i++) 
@@ -35,7 +65,9 @@ void TTaskNVS::printReadings()
   }
   Serial.println(" ");
 }
-
+// ****************************************************************************
+// *             Начать отсчет интервала работы цикла задачи в тиках          *
+// ****************************************************************************
 void TTaskNVS::Start(char nameTaskIn[10]) 
 {
   bool isSet=false;  // false - имя задачи не найдено, Start не выполнен
@@ -44,7 +76,6 @@ void TTaskNVS::Start(char nameTaskIn[10])
     //Serial.print(arrObj[i].nameTask); 
     //Serial.print(" <> ");
     //Serial.println(nameTaskIn);
-    // Cохраняем параметры параметры по указанной задаче
     if (String(arrObj[i].nameTask) == String(nameTaskIn))
     {
       arrObj[i].start = xTaskGetTickCount();
@@ -58,13 +89,15 @@ void TTaskNVS::Start(char nameTaskIn[10])
     Serial.print("Start не выполнен, не найдено имя задачи: "); Serial.println(nameTaskIn);
   }
 }
-
+// ****************************************************************************
+// *              Пересчитать текущие значения параметров задачи:             *
+// *              усредненное и максимальное времена циклов задачи            *
+// ****************************************************************************
 void TTaskNVS::End(char nameTaskIn[10]) 
 {
   bool isSet=false;  // false - имя задачи не найдено, End не выполнен
   for (int i = 0; i < STaskNVSIze; i++) 
   {
-    // Cохраняем параметры параметры по указанной задаче
     if (String(arrObj[i].nameTask) == String(nameTaskIn))
     {
       // Определяем время работы цикла задачи
@@ -82,25 +115,28 @@ void TTaskNVS::End(char nameTaskIn[10])
       {
         Serial.print("Перезаписываем интервалы: ");
         TaskSet(arrObj[i].nameTask, arrObj[i].Base_duration, arrObj[i].Max_duration); 
+        // При отладке проверяем смену значений очисткой
+        // Clear(arrObj[i].nameTask); 
         arrObj[i].tBase=millis();
       }
       isSet=true;
       break;
     }
   }
-  //if (!isSet) sayln("Имя задачи %s не найдено, Start не выполнен",nameTaskIn);
   if (!isSet) 
   {
     Serial.print("End не выполнен, не найдено имя задачи: "); Serial.println(nameTaskIn);
   }
 }
-
+// ****************************************************************************
+// *            Перезаписать в NVS текущие значения параметров задачи:        *
+// *               усредненное и максимальное времена циклов задачи           *
+// ****************************************************************************
 void TTaskNVS::TaskSet(char nameTaskIn[10], uint32_t Base_durationIn, uint32_t Max_durationIn) 
 {
   bool isSet=false;  // false - имя задачи не найдено, замена не выполнена
   for (int i = 0; i < STaskNVSIze; i++) 
   {
-    // Cохраняем параметры параметры по указанной задаче
     if (String(arrObj[i].nameTask) == String(nameTaskIn))
     {
       bool res = NVS.setInt(setName(arrObj[i].nameTask, "Base"), Base_durationIn);
@@ -124,46 +160,54 @@ void TTaskNVS::TaskSet(char nameTaskIn[10], uint32_t Base_durationIn, uint32_t M
       break;
     }
   }
-  //if (!isSet) sayln("Имя задачи %s не найдено, Start не выполнен",nameTaskIn);
   if (!isSet) 
   {
     Serial.print("TaskSet не выполнен, не найдено имя задачи: "); Serial.println(nameTaskIn);
   }
 }
-
+// ****************************************************************************
+// *              Обнулить в NVS текущие значения параметров задачи:          *
+// *               усредненное и максимальное времена циклов задачи           *
+// ****************************************************************************
+void TTaskNVS::Clear(char nameTaskIn[10]) 
+{
+  bool isSet=false;  // false - имя задачи не найдено, очистка не выполнена
+  uint32_t Zero=0;
+  for (int i = 0; i < STaskNVSIze; i++) 
+  {
+    // Cохраняем параметры параметры по указанной задаче
+    if (String(arrObj[i].nameTask) == String(nameTaskIn))
+    {
+      bool res = NVS.setInt(setName(arrObj[i].nameTask, "Base"), Zero);
+      if (!res)
+      {
+        Serial.print("Ошибка очистки для переменной "); Serial.println(nameVar);
+      }
+      res = NVS.setInt(setName(arrObj[i].nameTask, "Max"), Zero);
+      if (!res)
+      {
+        Serial.print("Ошибка очистки для переменной "); Serial.println(nameVar);
+      }
+      // При необходимости трассируем параметры, записанные в NVS
+      Init(arrObj[i].nameTask); 
+      isSet=true;
+      break;
+    }
+  }
+  if (!isSet) 
+  {
+    Serial.print("Clear не выполнен, не найдено имя задачи: "); Serial.println(nameTaskIn);
+  }
+}
+// ****************************************************************************
+// *    Cформировать из имени задачи и имени переменной имя параметра в NVS   *
+// ****************************************************************************
 char* TTaskNVS::setName(char nameTaskIn[10], char nameVarIn[5])
 {
   memset(nameVar,'\0',14); 
   strcat(nameVar,nameTaskIn); 
   strcat(nameVar,nameVarIn); 
   return nameVar;
-}
-
-void TTaskNVS::Init(char nameTaskIn[10]) 
-{
-  bool isSet=false;  // false - имя задачи не найдено, замена не выполнена
-  for (int i = 0; i < STaskNVSIze; i++) 
-  {
-    // Cохраняем параметры параметры по указанной задаче
-    if (String(arrObj[i].nameTask) == String(nameTaskIn))
-    {
-      Serial.print("Выбираем интервалы: ");
-      arrObj[i].Base_duration = NVS.getInt(setName(arrObj[i].nameTask, "Base"));    
-      Serial.print(setName(arrObj[i].nameTask, "Base"));
-      Serial.print(" = "); Serial.print(arrObj[i].Base_duration); Serial.print(" ");
-
-      arrObj[i].Max_duration = NVS.getInt(setName(arrObj[i].nameTask, "Max"));    
-      Serial.print(setName(arrObj[i].nameTask, "Max"));
-      Serial.print(" = "); Serial.print(arrObj[i].Max_duration); Serial.println(" ");
-      isSet=true;
-      break;
-    }
-  }
-  //if (!isSet) sayln("Имя задачи %s не найдено, Start не выполнен",nameTaskIn);
-  if (!isSet) 
-  {
-    Serial.print("Init не выполнен, не найдено имя задачи: "); Serial.println(nameTaskIn);
-  }
 }
 
 // ************************************************************ TaskNVS.cpp ***
