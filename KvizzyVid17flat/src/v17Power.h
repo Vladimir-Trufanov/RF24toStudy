@@ -2,7 +2,7 @@
  * 
  *              Определить напряжение питания и отправить его в очередь на сайт 
  * 
- * v1.1.0, 20.12.2026                                 Автор:      Труфанов В.Е.
+ * v1.1.1, 21.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 14.11.2026
 **/
 
@@ -27,23 +27,6 @@ void vPower(void* pvParameters)
       finPower = true;
       if (inumber == 3) MimicMCUhangEvent("vPower");   
       vTaskDelay(2700/portTICK_PERIOD_MS);
-      
-      /*
-      // Определяем время работы цикла задачи
-      uint32_t duration = xTaskGetTickCount() - start;
-      // Serial.printf("Длительность vPower(): %ld ms\n", duration * portTICK_PERIOD_MS);
-      // Пересчитываем усредненное и максимальное значения
-      Power_duration=((Power_duration+duration)/2);
-      if (duration>Pmax_duration) Pmax_duration=duration;
-      // По истечении периода перезаписи значений сохраняем данные в NVS
-      // и начинаем новый отсчет периода перезаписи
-      uint32_t tTime=millis()-tPower;
-      if (tTime>tReWriteNVS) 
-      {
-        tPowerSet();
-        tPower=millis();
-      }
-      */
       // Завершаем цикл задачи
       oNVS.End(namePower); 
    }
