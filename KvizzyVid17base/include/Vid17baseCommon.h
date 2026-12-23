@@ -2,7 +2,7 @@
  * 
  * Выделенные общие функции нижнего уровня
  * 
- * v1.0.3, 23.12.2026                                 Автор:      Труфанов В.Е.
+ * v1.1.0, 23.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 02.11.2026
 **/
 
@@ -14,7 +14,7 @@
 #include <with_DHT1122.h>
 
 // Подключаем объект для чтения с датчика температуры и влажности
-Tdht1122 dht;
+Tdhtx dht;
 
 // Преобразовать беззнаковое  целое в строку символов
 char* IntToChar(uint32_t numbIn); 
@@ -60,7 +60,8 @@ void makeHumiTemp(RF24 radio)
   char text[32] = "Hello МиР! -------------- 31";  // текст сообщения = 32 символа
   //Serial.println(text);  
   // Округляем влажность до целого
-  float humi = dht.getHumi(true); humi = round(humi);
+  //float humi = dht.getHumi(true); humi = round(humi);
+  float humi = dht.getHumi(dht22x,true); humi = round(humi);
   // Отрезаем целое
   int jhumi;                   // "46", процент влажности - "Влажность = 46%"   
   #if (isDebug==true)
@@ -69,7 +70,8 @@ void makeHumiTemp(RF24 radio)
     jhumi=(int)humi;    
   #endif
   // Округляем температуру до десятых долей
-  float tempC = dht.getTemp(true); tempC = round(tempC*10.0)/10.0;
+  // float tempC = dht.getTemp(true); tempC = round(tempC*10.0)/10.0;
+  float tempC = dht.getTemp(dht22x,true); tempC = round(tempC*10.0)/10.0;
   // Отрезаем целое десятых долей 
   int jtempC;                  // "248", температура в десятых градусах цельсия - "Температура = 24.8°C"       
   #if (isDebug==true)
@@ -81,8 +83,9 @@ void makeHumiTemp(RF24 radio)
   memset(text,'\0',32); 
   // String s_DHT11 = "{\"dht22\":{\"humi\":"+String(jhumi)+",\"tempC\":"+String(jtempC)+"}}"; Serial.print(s_DHT11+"\n ");  
   // Формируем прообраз json-сообщения с показаниями температуры и влажности - "dht22":{"humi":46,"tempC":248}     
-  if (DHTTYPE==DHTTYP11) strcat(text,"\"dht11\":{\"humi\":"); 
-  else strcat(text,"\"dht22\":{\"humi\":"); 
+  //if (DHTTYPE==DHTTYP11) strcat(text,"\"dht11\":{\"humi\":"); 
+  //else 
+  strcat(text,"\"dht22\":{\"humi\":"); 
   strcat(text,IntToChar(jhumi));   
   strcat(text,",\"tempC\":"); 
   strcat(text,IntToChar(jtempC));   

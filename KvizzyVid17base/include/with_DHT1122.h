@@ -2,7 +2,7 @@
  * 
  * Обеспечить работу с датчиками температуры и влажности DHT11-DHT22
  * 
- * v1.0.2, 09.12.2026                                 Автор:      Труфанов В.Е.
+ * v1.1.0, 23.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 29.10.2026
 **/
 
@@ -13,51 +13,38 @@
 #include <DHT.h>
 #include <DHT_U.h>
 
-// Определяем возможные модели датчика, убрав признак комментария у нужной строки
-#define DHTTYP11  DHT11  // DHT 11
-#define DHTTYP22  DHT22  // DHT 22 (AM2302)
-#define DHTTYP21  DHT21  // DHT 21 (AM2301)
-
 // Настраиваем статичные параметры класса
 // ----------------------------------------------------------------------------
-// Определяем пин для подключения датчика
-#define DHTPIN 9
-// Определяем модель датчика
-#define DHTTYPE DHTTYP11
-// Определяем объект, через который будем работать с датчиком
-DHT_Unified dhtx(DHTPIN, DHTTYPE);
+DHT_Unified dht11x(3, DHT11);
+DHT_Unified dht22x(9, DHT22);
 // ----------------------------------------------------------------------------
 
-class Tdht1122 
+class Tdhtx
 {
   public:
-  
-  Tdht1122(); 
+
+  Tdhtx(); 
   // Снять показание влажности
-  float getHumi(bool isSerial=false);  
-  // Снять показание температуры        
-  float getTemp(bool isSerial=false);       
-  
+  float getHumi(DHT_Unified dht, bool isSerial=false);  
+  // Снять показание температуры
+  float getTemp(DHT_Unified dht,bool isSerial=false); 
+
   private:
-  
+
   sensors_event_t event;  // событие показания датчика
-  float Humi;             // показание влажности
-  float TempC;            // показание температуры
 };
-
-Tdht1122::Tdht1122() 
+  
+Tdhtx::Tdhtx() 
 {
-  // Инициализируем датчик
-  dhtx.begin();
+  // Инициализируем датчики
+  dht11x.begin();
+  dht22x.begin();
 };
 
-// ****************************************************************************
-// *                          Снять показание влажности                       *
-// ****************************************************************************
-float Tdht1122::getHumi(bool isSerial) 
+float Tdhtx::getHumi(DHT_Unified dht, bool isSerial) 
 {
   float Humi=-1;
-  dhtx.humidity().getEvent(&event);
+  dht.humidity().getEvent(&event);
   Humi=event.relative_humidity; 
   if (isnan(Humi)) 
   {
@@ -73,14 +60,14 @@ float Tdht1122::getHumi(bool isSerial)
     }
   }
   return Humi;
-}
+};
 // ****************************************************************************
 // *                          Снять показание температуры                     *
 // ****************************************************************************
-float Tdht1122::getTemp(bool isSerial) 
+float Tdhtx::getTemp(DHT_Unified dht,bool isSerial) 
 { 
   float TempC=-111;
-  dhtx.temperature().getEvent(&event);
+  dht.temperature().getEvent(&event);
   TempC=event.temperature; 
   if (isnan(TempC)) 
   {

@@ -1,0 +1,146 @@
+[Config]
+Compilator.SaveAll=0
+Compilator.Capture=0
+Compilator.CompileOnBackground=0
+Compilator.ProgSaveAll=0
+Compilator.ProgRunSelection=0
+Compilator.LogType=0
+Compilator.LogEncoding=0
+DefaultDir=C:\RF24toStudy\KvizzyVid17base
+DefaultCP=0
+LogtoEnd=1
+DontOpen=0
+AbsolutePath=0
+FileFormat=0
+ProjectFilesOnly=0
+HTServer=localhost
+Extensions=*.*
+[Project tree]
+KvizzyVid17base
+	+KvizzyVid17base
+		-.pio
+			-build
+				-pro16MHzatmega328
+					-FrameworkArduino
+						.pio\build\pro16MHzatmega328\FrameworkArduino\abi.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\CDC.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\HardwareSerial.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\HardwareSerial0.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\HardwareSerial1.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\HardwareSerial2.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\HardwareSerial3.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\hooks.c.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\IPAddress.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\main.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\new.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\PluggableUSB.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\Print.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\Stream.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\Tone.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\USBCore.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\WInterrupts.c.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\wiring.c.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\wiring_analog.c.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\wiring_digital.c.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\wiring_pulse.c.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\wiring_pulse.S.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\wiring_shift.c.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\WMath.cpp.o
+						.pio\build\pro16MHzatmega328\FrameworkArduino\WString.cpp.o
+					-lib1ed
+						-DHT_sensor_library
+							.pio\build\pro16MHzatmega328\lib1ed\DHT_sensor_library\DHT.cpp.o
+							.pio\build\pro16MHzatmega328\lib1ed\DHT_sensor_library\DHT_U.cpp.o
+						.pio\build\pro16MHzatmega328\lib1ed\libDHT_sensor_library.a
+					-lib225
+						-RF24toStudy
+							.pio\build\pro16MHzatmega328\lib225\RF24toStudy\RF24.cpp.o
+						.pio\build\pro16MHzatmega328\lib225\libRF24toStudy.a
+					-lib67d
+						-SPI
+							.pio\build\pro16MHzatmega328\lib67d\SPI\SPI.cpp.o
+						.pio\build\pro16MHzatmega328\lib67d\libSPI.a
+					-libc7c
+						-iarduino_VCC
+							.pio\build\pro16MHzatmega328\libc7c\iarduino_VCC\iarduino_VCC.cpp.o
+						.pio\build\pro16MHzatmega328\libc7c\libiarduino_VCC.a
+					-libd4e
+						-Adafruit_Unified_Sensor
+							.pio\build\pro16MHzatmega328\libd4e\Adafruit_Unified_Sensor\Adafruit_Sensor.cpp.o
+						.pio\build\pro16MHzatmega328\libd4e\libAdafruit_Unified_Sensor.a
+					-src
+					.pio\build\pro16MHzatmega328\.sconsign311.dblite
+					.pio\build\pro16MHzatmega328\firmware.elf
+					.pio\build\pro16MHzatmega328\firmware.hex
+					.pio\build\pro16MHzatmega328\idedata.json
+					.pio\build\pro16MHzatmega328\libFrameworkArduino.a
+					.pio\build\pro16MHzatmega328\libFrameworkArduinoVariant.a
+				.pio\build\project.checksum
+			-libdeps
+				-pro16MHzatmega328
+					-Adafruit Unified Sensor
+						-examples
+							-sensortest
+								.pio\libdeps\pro16MHzatmega328\Adafruit Unified Sensor\examples\sensortest\sensortest.ino
+						.pio\libdeps\pro16MHzatmega328\Adafruit Unified Sensor\.gitignore
+						.pio\libdeps\pro16MHzatmega328\Adafruit Unified Sensor\.piopm
+						.pio\libdeps\pro16MHzatmega328\Adafruit Unified Sensor\Adafruit_Sensor.cpp
+						.pio\libdeps\pro16MHzatmega328\Adafruit Unified Sensor\Adafruit_Sensor.h
+						.pio\libdeps\pro16MHzatmega328\Adafruit Unified Sensor\library.properties
+						.pio\libdeps\pro16MHzatmega328\Adafruit Unified Sensor\LICENSE.txt
+						.pio\libdeps\pro16MHzatmega328\Adafruit Unified Sensor\README.md
+					.pio\libdeps\pro16MHzatmega328\Adafruit_Unified_Sensor.pio-link
+					.pio\libdeps\pro16MHzatmega328\DHT_sensor_library.pio-link
+					.pio\libdeps\pro16MHzatmega328\GyverWDT.pio-link
+					.pio\libdeps\pro16MHzatmega328\iarduino_VCC.pio-link
+					.pio\libdeps\pro16MHzatmega328\integrity.dat
+					.pio\libdeps\pro16MHzatmega328\RF24toStudy.pio-link
+				-uno
+					.pio\libdeps\uno\Adafruit_Unified_Sensor.pio-link
+					.pio\libdeps\uno\DHT_sensor_library.pio-link
+					.pio\libdeps\uno\GyverWDT.pio-link
+					.pio\libdeps\uno\iarduino_VCC.pio-link
+					.pio\libdeps\uno\integrity.dat
+					.pio\libdeps\uno\RF24toStudy.pio-link
+		-.vscode
+			.vscode\c_cpp_properties.json
+			.vscode\extensions.json
+			.vscode\launch.json
+		+include
+			include\README
+			include\Vid17baseCommon.h
+			include\with_DHT1122.h
+		-lib
+			lib\README
+		-src
+			src\main.cpp
+		-test
+			test\README
+		.gitignore
+		dht11-22.png
+		dht11-sensor.jpg
+		esp07-pinout.jpg
+		KvizzyVid17base.md
+		KvizzyVid17base.ppr
+		KvizzyVid17base_ло.jpg
+		KvizzyVid17baseV0.fzz
+		KvizzyVid17baseV1.fzz
+		nrf24l01-pinout.jpg
+		PiranhaProMini-pinout.png
+		platformio.ini
+[Open project files]
+0=src\main.cpp
+1=include\Vid17baseCommon.h
+2=include\with_DHT1122.h
+[Selected Project Files]
+Main=
+Selected=include\with_DHT1122.h
+[src\main.cpp]
+TopLine=1
+Caret=1,1
+[include\Vid17baseCommon.h]
+TopLine=1
+Caret=1,1
+[include\with_DHT1122.h]
+TopLine=29
+Caret=1,1

@@ -189,21 +189,17 @@ KvizzyVid17flat
 		platformio.ini
 [Open project files]
 0=src\main.cpp
-1=src\TaskNVS.cpp
-2=src\v17Base.h
-3=src\v17WdtTask.h
+1=src\v17Base.h
+2=src\v17WdtTask.h
 [Selected Project Files]
 Main=
 Selected=src\main.cpp
 [src\main.cpp]
-TopLine=32
+TopLine=93
 Caret=3,131
-[src\TaskNVS.cpp]
-TopLine=74
-Caret=2,96
 [src\v17Base.h]
 TopLine=11
 Caret=10,44
 [src\v17WdtTask.h]
 TopLine=26
-Caret=90,38
+Caret=79,38
