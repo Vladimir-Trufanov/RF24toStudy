@@ -17,7 +17,7 @@ HTServer=localhost
 Extensions=*.*
 [Project tree]
 KvizzyVid17base
-	+KvizzyVid17base
+	-KvizzyVid17base
 		-.pio
 			-build
 				-pro16MHzatmega328
@@ -69,6 +69,7 @@ KvizzyVid17base
 							.pio\build\pro16MHzatmega328\libd4e\Adafruit_Unified_Sensor\Adafruit_Sensor.cpp.o
 						.pio\build\pro16MHzatmega328\libd4e\libAdafruit_Unified_Sensor.a
 					-src
+						.pio\build\pro16MHzatmega328\src\main.cpp.o
 					.pio\build\pro16MHzatmega328\.sconsign311.dblite
 					.pio\build\pro16MHzatmega328\firmware.elf
 					.pio\build\pro16MHzatmega328\firmware.hex
@@ -106,7 +107,7 @@ KvizzyVid17base
 			.vscode\c_cpp_properties.json
 			.vscode\extensions.json
 			.vscode\launch.json
-		+include
+		-include
 			include\README
 			include\Vid17baseCommon.h
 			include\with_DHT1122.h
@@ -134,13 +135,13 @@ KvizzyVid17base
 2=include\with_DHT1122.h
 [Selected Project Files]
 Main=
-Selected=include\with_DHT1122.h
+Selected=src\main.cpp
 [src\main.cpp]
 TopLine=1
-Caret=1,1
+Caret=28,12
 [include\Vid17baseCommon.h]
-TopLine=1
-Caret=1,1
+TopLine=5
+Caret=13,27
 [include\with_DHT1122.h]
 TopLine=29
 Caret=1,1

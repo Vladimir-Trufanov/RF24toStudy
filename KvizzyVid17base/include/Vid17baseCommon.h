@@ -54,26 +54,30 @@ char* IntToChar(uint32_t numbIn)
 // ****************************************************************************
 // *    Сформировать и отправить json-сообщение по температуре и влажности    *
 // ****************************************************************************
-void makeHumiTemp(RF24 radio) 
+void _makeHumiTemp(RF24 radio, uint8_t dhtype) 
 {
   // Резервируем буфер сообщения на 31 символ + завершающий ноль
   char text[32] = "Hello МиР! -------------- 31";  // текст сообщения = 32 символа
   //Serial.println(text);  
-  // Округляем влажность до целого
-  //float humi = dht.getHumi(true); humi = round(humi);
-  float humi = dht.getHumi(dht22x,true); humi = round(humi);
+  // Выбираем влажность и округляем до целого
+  float humi;
+  if (dhtype == DHT11) humi = dht.getHumi(dht11x,true); 
+  else humi = dht.getHumi(dht22x,true); 
+  humi = round(humi);
   // Отрезаем целое
-  int jhumi;                   // "46", процент влажности - "Влажность = 46%"   
+  int jhumi; // "46", процент влажности - "Влажность = 46%"   
   #if (isDebug==true)
     jhumi=setHumi();
   #else
     jhumi=(int)humi;    
   #endif
-  // Округляем температуру до десятых долей
-  // float tempC = dht.getTemp(true); tempC = round(tempC*10.0)/10.0;
-  float tempC = dht.getTemp(dht22x,true); tempC = round(tempC*10.0)/10.0;
+  // Выбираем температуру и округляем до десятых долей
+  float tempC;
+  if (dhtype == DHT11) tempC = dht.getTemp(dht11x,true); 
+  else tempC = dht.getTemp(dht22x,true); 
+  tempC = round(tempC*10.0)/10.0;
   // Отрезаем целое десятых долей 
-  int jtempC;                  // "248", температура в десятых градусах цельсия - "Температура = 24.8°C"       
+  int jtempC; // "248", температура в десятых градусах цельсия - "Температура = 24.8°C"       
   #if (isDebug==true)
     jtempC=setTemp();
   #else
@@ -81,18 +85,22 @@ void makeHumiTemp(RF24 radio)
   #endif
   // Чистим строку сообщения
   memset(text,'\0',32); 
-  // String s_DHT11 = "{\"dht22\":{\"humi\":"+String(jhumi)+",\"tempC\":"+String(jtempC)+"}}"; Serial.print(s_DHT11+"\n ");  
   // Формируем прообраз json-сообщения с показаниями температуры и влажности - "dht22":{"humi":46,"tempC":248}     
-  //if (DHTTYPE==DHTTYP11) strcat(text,"\"dht11\":{\"humi\":"); 
-  //else 
-  strcat(text,"\"dht22\":{\"humi\":"); 
+  if (dhtype == DHT11) strcat(text,"\"dht11\":{\"humi\":"); 
+  else strcat(text,"\"dht22\":{\"humi\":"); 
   strcat(text,IntToChar(jhumi));   
   strcat(text,",\"tempC\":"); 
   strcat(text,IntToChar(jtempC));   
   strcat(text,"}");   
   // Отсылаем сообщение
   radio.write(&text, sizeof(text));  
-  Serial.println(text);              // вывели текст в монитор порта
+  Serial.println(text); // вывели текст в монитор порта
+}
+
+void makeHumiTemp(RF24 radio) 
+{
+  _makeHumiTemp(radio, DHT11); 
+  _makeHumiTemp(radio, DHT22); 
 }
 // ****************************************************************************
 // *  Сформировать и отправить сообщения по уровню воды и напряжению питания  *
