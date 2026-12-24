@@ -100,6 +100,7 @@ void _makeHumiTemp(RF24 radio, uint8_t dhtype)
 void makeHumiTemp(RF24 radio) 
 {
   _makeHumiTemp(radio, DHT11); 
+  delay(50); 
   _makeHumiTemp(radio, DHT22); 
 }
 // ****************************************************************************

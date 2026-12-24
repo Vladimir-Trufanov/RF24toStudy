@@ -17,7 +17,7 @@ HTServer=localhost
 Extensions=*.*
 [Project tree]
 KvizzyVid17base
-	-KvizzyVid17base
+	+KvizzyVid17base
 		-.pio
 			-build
 				-pro16MHzatmega328
@@ -107,13 +107,13 @@ KvizzyVid17base
 			.vscode\c_cpp_properties.json
 			.vscode\extensions.json
 			.vscode\launch.json
-		-include
+		+include
 			include\README
 			include\Vid17baseCommon.h
 			include\with_DHT1122.h
 		-lib
 			lib\README
-		-src
+		+src
 			src\main.cpp
 		-test
 			test\README
@@ -132,16 +132,12 @@ KvizzyVid17base
 [Open project files]
 0=src\main.cpp
 1=include\Vid17baseCommon.h
-2=include\with_DHT1122.h
 [Selected Project Files]
 Main=
-Selected=src\main.cpp
+Selected=include\Vid17baseCommon.h
 [src\main.cpp]
-TopLine=1
-Caret=28,12
+TopLine=55
+Caret=16,74
 [include\Vid17baseCommon.h]
-TopLine=5
-Caret=13,27
-[include\with_DHT1122.h]
-TopLine=29
-Caret=1,1
+TopLine=73
+Caret=32,102

@@ -43,9 +43,8 @@ void vBase(void* pvParameters)
     // Отмечаем начало нового цикла задачи
     oNVS.Start(nameBase); 
     // Выполняем задачу
-    Serial.println("------------------------------------------------vBase");
+    // Serial.println("------------------------------------------------vBase");
 
-    /*
     // Принимаем сообщение по nRF24L01
     if (getradiomess())
     {
@@ -60,12 +59,13 @@ void vBase(void* pvParameters)
         // ---------------------------------------------------------------------
         // http://localhost:100/State/?cycle=114&num=6&ctrl=207&sjson={"dht22":{"humi":87,"tempC":264}}   <-запрос
         // <State>{"cycle":114}{"num":6}{"ctrl":207}{"sjson":{dht22":{"humi":87,"tempC":264}}}</State>    <-ответ
-        String parm="?cycle="+String(iBase)+"&num="+String(num)+"&ctrl=207&sjson="+jsonMess;
+        // String parm="?cycle="+String(iBase)+"&num="+String(num)+"&ctrl=207&sjson="+jsonMess;
+        String parm="?cycle="+String(oNVS.getCikl(nameBase))+"&num="+String(num)+"&ctrl=207&sjson="+jsonMess;
         String retMess=queMessa.Send(parm);
         if (retMess!=tisOk) Serial.println(retMess); 
       }
     } 
-    */
+    
     // Отмечаем завершение задачи для сторожевого таймера
     finBase = true;
     if (inumber == 2) MimicMCUhangEvent("vBase");   

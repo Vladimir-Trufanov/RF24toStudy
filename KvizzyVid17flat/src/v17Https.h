@@ -100,12 +100,12 @@ void vHttps(void* pvParameters)
    {
       // Отмечаем начало нового цикла задачи
       oNVS.Start(nameHttps); 
-      // Выполняем задачу
-      Serial.println("vHttps");
 
-      /*
       // Выбираем сообщение из очереди
       strcpy(tBuffer, queMessa.Receive());
+      Serial.print("vHttps: "); Serial.println(tBuffer);
+ 
+      /*
       // Формируем запрос к странице "State" сайта, если сообщение получено
       String parm=String(tBuffer);
       if (parm!=tQueueEmptyReceive)

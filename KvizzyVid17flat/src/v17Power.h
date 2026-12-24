@@ -20,13 +20,15 @@ void vPower(void* pvParameters)
    {
       // Отмечаем начало нового цикла задачи
       oNVS.Start(namePower); 
-      // Выполняем задачу
-      Serial.println("vPower");
+
+      // Выбираем значение напряжения источника питания схемы (Вольт) 
+      float Vbattf = getVbattf();
+      Serial.print("vPower: "); Serial.println(Vbattf, 3);
       
       // Отмечаем завершение задачи для сторожевого таймера
       finPower = true;
       if (inumber == 3) MimicMCUhangEvent("vPower");   
-      vTaskDelay(2700/portTICK_PERIOD_MS);
+      vTaskDelay(5700/portTICK_PERIOD_MS);
       // Завершаем цикл задачи
       oNVS.End(namePower); 
    }
