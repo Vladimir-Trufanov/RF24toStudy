@@ -191,15 +191,19 @@ KvizzyVid17flat
 0=src\main.cpp
 1=src\v17Base.h
 2=src\v17WdtTask.h
+3=src\v17Define.h
 [Selected Project Files]
 Main=
-Selected=src\main.cpp
+Selected=src\v17WdtTask.h
 [src\main.cpp]
-TopLine=93
-Caret=3,131
+TopLine=63
+Caret=22,75
 [src\v17Base.h]
 TopLine=11
 Caret=10,44
 [src\v17WdtTask.h]
-TopLine=26
-Caret=79,38
+TopLine=23
+Caret=1,42
+[src\v17Define.h]
+TopLine=161
+Caret=1,1

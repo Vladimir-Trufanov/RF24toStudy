@@ -2,7 +2,7 @@
  * 
  * Выделенные общие функции нижнего уровня
  * 
- * v1.1.0, 23.12.2026                                 Автор:      Труфанов В.Е.
+ * v1.2.1, 26.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 02.11.2026
 **/
 
@@ -16,6 +16,17 @@
 // Подключаем объект для чтения с датчика температуры и влажности
 Tdhtx dht;
 
+// Готовим возможность моделирования значений температуры и влажности
+bool isDebug = false;   // true - режим отладки 
+
+// Определяем число, которое будет считываться в основном цикле
+// для включения-выключения моделирования
+
+// Включить моделирование значений температуры и влажности        - inumber == 11
+// ВЫКЛЮЧИТЬ моделирование значений температуры и влажности       - inumber == 2
+volatile int inumber;
+int valtemp=0; int valhumi=0;   // cмоделированные значение температуры и влажности 
+
 // Преобразовать беззнаковое  целое в строку символов
 char* IntToChar(uint32_t numbIn); 
 // Сформировать и отправить json-сообщение по температуре и влажности
@@ -23,22 +34,22 @@ void makeHumiTemp(RF24 radio);
 // Сформировать и отправить сообщения по уровню воды и напряжению питания 
 void makeWater(RF24 radio); 
 void makePower(RF24 radio); 
+
 // Смоделировать значение температуры 
-#if (isDebug==true)
-  int valtemp=0; int valhumi=0;
-  int setTemp()
-  {
-    valtemp++;
-    if (valtemp>990) valtemp=0; 
-    return valtemp;
-  }
-  int setHumi()
-  {
-    valhumi++;
-    if (valhumi>99) valhumi=0; 
-    return valhumi;
-  }
-#endif
+int setTemp()
+{
+  valtemp++;
+  if (valtemp>990) valtemp=0; 
+  return valtemp;
+}
+// Смоделировать значение влажности 
+int setHumi()
+{
+  valhumi++;
+  if (valhumi>99) valhumi=0; 
+  return valhumi;
+}
+
 // ****************************************************************************
 // *            Преобразовать беззнаковое  целое в строку символов            *
 // ****************************************************************************
@@ -66,11 +77,8 @@ void _makeHumiTemp(RF24 radio, uint8_t dhtype)
   humi = round(humi);
   // Отрезаем целое
   int jhumi; // "46", процент влажности - "Влажность = 46%"   
-  #if (isDebug==true)
-    jhumi=setHumi();
-  #else
-    jhumi=(int)humi;    
-  #endif
+  if (isDebug) jhumi=setHumi();
+  else jhumi=(int)humi;    
   // Выбираем температуру и округляем до десятых долей
   float tempC;
   if (dhtype == DHT11) tempC = dht.getTemp(dht11x,true); 
@@ -78,11 +86,8 @@ void _makeHumiTemp(RF24 radio, uint8_t dhtype)
   tempC = round(tempC*10.0)/10.0;
   // Отрезаем целое десятых долей 
   int jtempC; // "248", температура в десятых градусах цельсия - "Температура = 24.8°C"       
-  #if (isDebug==true)
-    jtempC=setTemp();
-  #else
-    jtempC=(int)(tempC*10);      
-  #endif
+  if (isDebug) jtempC=setTemp();
+  else jtempC=(int)(tempC*10);      
   // Чистим строку сообщения
   memset(text,'\0',32); 
   // Формируем прообраз json-сообщения с показаниями температуры и влажности - "dht22":{"humi":46,"tempC":248}     
