@@ -52,7 +52,7 @@ void vBase(void* pvParameters)
       // Обрабатываем только поступившие сообщения
       if (jsonMess.length()>2)  
       {
-        Serial.print("Радиоприём: "); Serial.println(jsonMess);        
+        // Serial.print("Радиоприём: "); Serial.println(jsonMess);        
         // Выполняем разборку json для определения типа сообщения
         Deser(jsonMess);
         // num=6 - влажность и температура с датчика DHT22 в подвале

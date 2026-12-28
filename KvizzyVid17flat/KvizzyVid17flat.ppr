@@ -17,7 +17,7 @@ HTServer=localhost
 Extensions=*.*
 [Project tree]
 KvizzyVid17flat
-	+KvizzyVid17flat
+	-KvizzyVid17flat
 		-.pio
 			-build
 				-nodemcu-32s
@@ -131,6 +131,7 @@ KvizzyVid17flat
 							.pio\build\nodemcu-32s\libcc6\TEsparTools\QueChar.cpp.o
 							.pio\build\nodemcu-32s\libcc6\TEsparTools\QueMessage.cpp.o
 							.pio\build\nodemcu-32s\libcc6\TEsparTools\SayThat.cpp.o
+							.pio\build\nodemcu-32s\libcc6\TEsparTools\TaskNVS.cpp.o
 						.pio\build\nodemcu-32s\libcc6\libTEsparTools.a
 					-libdfc
 						-SPI
@@ -138,7 +139,6 @@ KvizzyVid17flat
 						.pio\build\nodemcu-32s\libdfc\libSPI.a
 					-src
 						.pio\build\nodemcu-32s\src\main.cpp.o
-						.pio\build\nodemcu-32s\src\TaskNVS.cpp.o
 					.pio\build\nodemcu-32s\.sconsign311.dblite
 					.pio\build\nodemcu-32s\bootloader.bin
 					.pio\build\nodemcu-32s\firmware.bin
@@ -164,10 +164,8 @@ KvizzyVid17flat
 			include\README
 		-lib
 			lib\README
-		+src
+		-src
 			src\main.cpp
-			src\TaskNVS.cpp
-			src\TaskNVS.h
 			src\v17Base.h
 			src\v17Define.h
 			src\v17Https.h
@@ -189,21 +187,13 @@ KvizzyVid17flat
 		platformio.ini
 [Open project files]
 0=src\main.cpp
-1=src\v17Base.h
-2=src\v17WdtTask.h
-3=src\v17Define.h
+1=..\..\TEsparTools\src\TaskNVS.cpp
 [Selected Project Files]
 Main=
-Selected=src\v17WdtTask.h
+Selected=..\..\TEsparTools\src\TaskNVS.cpp
 [src\main.cpp]
 TopLine=63
 Caret=22,75
-[src\v17Base.h]
-TopLine=11
-Caret=10,44
-[src\v17WdtTask.h]
-TopLine=23
-Caret=1,42
-[src\v17Define.h]
-TopLine=161
-Caret=1,1
+[..\..\TEsparTools\src\TaskNVS.cpp]
+TopLine=53
+Caret=9,69
