@@ -6,7 +6,7 @@ Compilator.ProgSaveAll=0
 Compilator.ProgRunSelection=0
 Compilator.LogType=0
 Compilator.LogEncoding=0
-DefaultDir=C:\RF24toStudy\KvizzyVid17base
+DefaultDir=C:\RF24toStudy\KvizzyVid17\KvizzyVid17base
 DefaultCP=0
 LogtoEnd=1
 DontOpen=0
@@ -107,7 +107,7 @@ KvizzyVid17base
 			.vscode\c_cpp_properties.json
 			.vscode\extensions.json
 			.vscode\launch.json
-		+include
+		-include
 			include\README
 			include\Vid17baseCommon.h
 			include\with_DHT1122.h
@@ -122,7 +122,6 @@ KvizzyVid17base
 		dht11-sensor.jpg
 		esp07-pinout.jpg
 		KvizzyVid17base.md
-		KvizzyVid17base.ppr
 		KvizzyVid17base_МП.jpg
 		KvizzyVid17baseV0.fzz
 		KvizzyVid17baseV1.fzz
@@ -130,14 +129,14 @@ KvizzyVid17base
 		PiranhaProMini-pinout.png
 		platformio.ini
 [Open project files]
-0=src\main.cpp
-1=include\Vid17baseCommon.h
+0=Новый1.txt
+1=src\main.cpp
 [Selected Project Files]
 Main=
-Selected=include\Vid17baseCommon.h
+Selected=src\main.cpp
+[Новый1.txt]
+TopLine=1
+Caret=1,1
 [src\main.cpp]
-TopLine=55
-Caret=16,74
-[include\Vid17baseCommon.h]
-TopLine=73
-Caret=32,102
+TopLine=77
+Caret=40,28

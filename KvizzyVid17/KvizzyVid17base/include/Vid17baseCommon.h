@@ -2,7 +2,7 @@
  * 
  * Выделенные общие функции нижнего уровня
  * 
- * v1.2.1, 26.12.2026                                 Автор:      Труфанов В.Е.
+ * v1.2.2, 29.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 02.11.2026
 **/
 
@@ -70,24 +70,31 @@ void _makeHumiTemp(RF24 radio, uint8_t dhtype)
   // Резервируем буфер сообщения на 31 символ + завершающий ноль
   char text[32] = "Hello МиР! -------------- 31";  // текст сообщения = 32 символа
   //Serial.println(text);  
+
   // Выбираем влажность и округляем до целого
-  float humi;
-  if (dhtype == DHT11) humi = dht.getHumi(dht11x,true); 
-  else humi = dht.getHumi(dht22x,true); 
-  humi = round(humi);
-  // Отрезаем целое
   int jhumi; // "46", процент влажности - "Влажность = 46%"   
   if (isDebug) jhumi=setHumi();
-  else jhumi=(int)humi;    
+  else 
+  {
+    float humi;
+    if (dhtype == DHT11) humi = dht.getHumi(dht11x,true); 
+    else humi = dht.getHumi(dht22x,true); 
+    humi = round(humi);
+    // Отрезаем целое
+    jhumi=(int)humi;  
+  }
   // Выбираем температуру и округляем до десятых долей
-  float tempC;
-  if (dhtype == DHT11) tempC = dht.getTemp(dht11x,true); 
-  else tempC = dht.getTemp(dht22x,true); 
-  tempC = round(tempC*10.0)/10.0;
-  // Отрезаем целое десятых долей 
   int jtempC; // "248", температура в десятых градусах цельсия - "Температура = 24.8°C"       
   if (isDebug) jtempC=setTemp();
-  else jtempC=(int)(tempC*10);      
+  else 
+  {
+    float tempC;
+    if (dhtype == DHT11) tempC = dht.getTemp(dht11x,true); 
+    else tempC = dht.getTemp(dht22x,true); 
+    tempC = round(tempC*10.0)/10.0;
+    // Отрезаем целое десятых долей 
+    jtempC=(int)(tempC*10);      
+  }
   // Чистим строку сообщения
   memset(text,'\0',32); 
   // Формируем прообраз json-сообщения с показаниями температуры и влажности - "dht22":{"humi":46,"tempC":248}     

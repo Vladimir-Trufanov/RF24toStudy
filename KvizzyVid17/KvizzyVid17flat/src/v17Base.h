@@ -61,6 +61,7 @@ void vBase(void* pvParameters)
         // <State>{"cycle":114}{"num":6}{"ctrl":207}{"sjson":{dht22":{"humi":87,"tempC":264}}}</State>    <-ответ
         // String parm="?cycle="+String(iBase)+"&num="+String(num)+"&ctrl=207&sjson="+jsonMess;
         String parm="?cycle="+String(oNVS.getCikl(nameBase))+"&num="+String(num)+"&ctrl=207&sjson="+jsonMess;
+        Serial.print("В очередь: "); Serial.println(parm);        
         String retMess=queMessa.Send(parm);
         if (retMess!=tisOk) Serial.println(retMess); 
       }

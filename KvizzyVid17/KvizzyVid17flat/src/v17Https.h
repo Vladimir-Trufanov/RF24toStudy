@@ -138,7 +138,7 @@ void vHttps(void* pvParameters)
           //Serial.print("a = "); Serial.print(a); Serial.print("  "); 
           //Serial.print("r = "); Serial.print(r); Serial.print("  "); 
           Serial.print("vHttps: "); Serial.println(tBuffer);
-          _vHttps(a);
+          //_vHttps(a);
         }
       }
       // Отмечаем завершение задачи для сторожевого таймера
