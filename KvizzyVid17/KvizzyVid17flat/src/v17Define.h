@@ -14,8 +14,10 @@
 #include <Arduino.h>
 #include <ArduinoNvs.h>
 
-// Определяем id текущего контроллера в умном хозяйстве
-#define CONTROLLER 206  // 'Esp32 от подвала' = "env:nodemcu-32s" 
+// Определяем id контроллеров и блока датчиков в умном хозяйстве
+#define esp32_otpodvala           206  // 'Esp32 от подвала' = "env:nodemcu-32s" 
+#define piranha_prominivpodvale   207  // 'Piranha Pro Mini в подвале' 
+#define blok_datchikovvpodvale    208  // 'Блок датчиков в подвале'
 
 // "DachaSad"     - камера для съёмок на природе
 // "OknoNaDorogu" - камера из окна на дорогу

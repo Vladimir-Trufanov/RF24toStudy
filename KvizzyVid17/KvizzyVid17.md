@@ -29,10 +29,10 @@
 
 
 ```
-<State>{"cycle":29796}{"num":7}{"ctrl":207}{"sjson":{"water":{"level":317}}}{"messa":"Ok"}</State>
-<State>{"cycle":29824}{"num":6}{"ctrl":207}{"sjson":{"vcc":{"power":512}}}{"messa":"Ok"}</State>
-<State>{"cycle":29769}{"num":6}{"ctrl":207}{"sjson":{"dht11":{"humi":15,"tempC":15}}}{"messa":"Ok"}</State>
-<State>{"cycle":29851}{"num":8}{"ctrl":207}{"sjson":{"dht22":{"humi":18,"tempC":18}}}{"messa":"Ok"}</State>
+<State>{"cycle":35126}{"num":3}{"ctrl":208}{"sjson":{"dht11":{"humi":50,"tempC":221}}}{"messa":"Ok"}</State>
+<State>{"cycle":35127}{"num":6}{"ctrl":207}{"sjson":{"dht22":{"humi":41,"tempC":244}}}{"messa":"Ok"}</State>
+<State>{"cycle":35128}{"num":7}{"ctrl":208}{"sjson":{"water":{"level":318}}}{"messa":"Ok"}</State>
+<State>{"cycle":35129}{"num":8}{"ctrl":207}{"sjson":{"vcc":{"power":516}}}{"messa":"Ok"}</State>
 ```
 
 ```

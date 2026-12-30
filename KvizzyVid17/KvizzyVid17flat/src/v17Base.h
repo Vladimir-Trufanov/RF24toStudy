@@ -3,7 +3,7 @@
  *                                  Принять сообщение по радио с нижнего уровня 
  *                                            и отправить его в очередь на сайт
  * 
- * v1.0.5, 20.12.2026                                 Автор:      Труфанов В.Е.
+ * v1.1.0, 30.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 14.11.2026
 **/
 
@@ -26,6 +26,7 @@ const uint32_t pipeIn = (uint32_t)0x7878787878;
 
 char text[34];  // буфер радиосообщения
 int num;        // идентификационный номер запроса
+int ctrl;       // id контроллера или блока датчиков
 
 // Выполнить выборку всех json-сообщений из строки
 void Deser(String Text);
@@ -54,13 +55,20 @@ void vBase(void* pvParameters)
       {
         // Serial.print("Радиоприём: "); Serial.println(jsonMess);        
         // Выполняем разборку json для определения типа сообщения
+        // (неявно, в match_callback определяем num)
         Deser(jsonMess);
-        // num=6 - влажность и температура с датчика DHT22 в подвале
-        // ---------------------------------------------------------------------
+        // Определяем id контроллера
+        if (num==3) ctrl=blok_datchikovvpodvale;       // dht11 в блоке датчиков
+        else if (num==6) ctrl=piranha_prominivpodvale; // dht22 у контроллера нижнего
+        else if (num==7) ctrl=blok_datchikovvpodvale;  // датчик уровня воды
+        else if (num==8) ctrl=piranha_prominivpodvale; // питание контроллера нижнего
+        else ctrl=0;  
+
         // http://localhost:100/State/?cycle=114&num=6&ctrl=207&sjson={"dht22":{"humi":87,"tempC":264}}   <-запрос
         // <State>{"cycle":114}{"num":6}{"ctrl":207}{"sjson":{dht22":{"humi":87,"tempC":264}}}</State>    <-ответ
         // String parm="?cycle="+String(iBase)+"&num="+String(num)+"&ctrl=207&sjson="+jsonMess;
-        String parm="?cycle="+String(oNVS.getCikl(nameBase))+"&num="+String(num)+"&ctrl=207&sjson="+jsonMess;
+
+        String parm="?cycle="+String(oNVS.getCikl(nameBase))+"&num="+String(num)+"&ctrl="+String(ctrl)+"&sjson="+jsonMess;
         Serial.print("В очередь: "); Serial.println(parm);        
         String retMess=queMessa.Send(parm);
         if (retMess!=tisOk) Serial.println(retMess); 
@@ -148,38 +156,13 @@ void match_callback(const char * match,const unsigned int length,const MatchStat
   deserializeJson(doc, sjson);
 
   String water=doc["water"];
-  if (water != "null")
-  {
-   num=7;  
-   /*
-    inlight = doc["led4"]["light"];
-    Prefs.putInt("inlight",inlight);
-    // Serial.print("Prefs.inlight: "); Serial.println(Prefs.getInt("inlight"));
-
-    intime = doc["led4"]["time"];
-    Prefs.putInt("intime",intime);
-    // Serial.print("Prefs.intime: "); Serial.println(Prefs.getInt("intime"));
-   */
-  }
+  if (water != "null") num=7;  
   String vcc=doc["vcc"];
-  if (vcc != "null")
-  {
-   num=6;  
-   /*
-    mode4 = doc["intrv"]["mode4"];
-    Prefs.putInt("mode4",mode4);
-    // Serial.print("Prefs.mode4: "); Serial.println(Prefs.getInt("mode4"));
-
-    img = doc["intrv"]["img"];
-    Prefs.putInt("img",img);
-    // Serial.print("Prefs.img: "); Serial.println(Prefs.getInt("img"));
-   */
-  }
+  if (vcc != "null")   num=8;  
+  String dht11=doc["dht11"];
+  if (dht11 != "null") num=3;  
   String dht22=doc["dht22"];
-  if (dht22 != "null")
-  {
-   num=8;  
-  }
+  if (dht22 != "null") num=6;  
 }
 
 // ************************************************************** v17Base.h ***
