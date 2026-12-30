@@ -69,7 +69,7 @@ void vBase(void* pvParameters)
         // String parm="?cycle="+String(iBase)+"&num="+String(num)+"&ctrl=207&sjson="+jsonMess;
 
         String parm="?cycle="+String(oNVS.getCikl(nameBase))+"&num="+String(num)+"&ctrl="+String(ctrl)+"&sjson="+jsonMess;
-        Serial.print("В очередь: "); Serial.println(parm);        
+        //Serial.print("В очередь: "); Serial.println(parm);        
         String retMess=queMessa.Send(parm);
         if (retMess!=tisOk) Serial.println(retMess); 
       }

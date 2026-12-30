@@ -2,7 +2,7 @@
  * 
  *                                       Отправить сообщение из очереди на сайт  
  * 
- * v1.2.0, 28.12.2026                                 Автор:      Труфанов В.Е.
+ * v1.2.1, 30.12.2026                                 Автор:      Труфанов В.Е.
  * Copyright © 2026 tve                               Дата создания: 19.11.2026
 **/
 
@@ -58,8 +58,6 @@ rLKpZTgxlz/h9YmoUDYOqmVlozQ7/gAi2noRPn25Bk0ZSugyHWxZcUvM0j2TF5XX
 char tBuffer[128]; // буфер сообщения на 127 символов и завершающий ноль
 int HostQuery(String parm); 
 
-// вариант через HTTPS, перестал работать с 2026-12
-/*
 void _vHttps(uint32_t iHttps)
 {
   // Формируем запрос к странице "State" сайта, если сообщение получено
@@ -77,37 +75,8 @@ void _vHttps(uint32_t iHttps)
     // https://kwinflat.ru/State/?cycle=7&num=5&ctrl=203&sjson={"trkpt":{"lat":52518611,"lon":13376111,"color":"yellow"}}
     // http://localhost:100/State/?cycle=114&num=6&ctrl=207&sjson={"dht22":{"humi":87,"tempC":264}}   
     // -------------------------------------------------------------------------------------------------------------------
-    //Serial.print("Из очереди: "); Serial.println(parm);
-    printTime(); 
-    //float Vbattf = getVbattf();
-    //Serial.println(Vbattf, 3);
-    HostQuery(parm);
-  }
-}
-*/
-
-// вариант через HTTP, ---- перестал работать с 2026-12
-void _vHttps(uint32_t iHttps)
-{
-  // Формируем запрос к странице "State" сайта, если сообщение получено
-  String parm=String(tBuffer);
-  if (parm!=tQueueEmptyReceive)
-  {
-    if (parm==tErrorReceiving)
-    {
-      // Формируем параметр об ошибке приема
-      // http://localhost:100/State/?cycle=1953&num=9&ctrl=206&sjson={"error":"tQueueEmptyReceive"}     
-      parm="?cycle="+String(iHttps)+"&num=9&ctrl=207&sjson={\"error\":\"tQueueEmptyReceive\"}";
-    }
-    // -------------------------------------------------------------------------------------------------------------------
-    // http://localhost:100/State/?cycle=21&num=5&ctrl=204&sjson={"trkpt":{"lat":61856308,"lon":33396584,"color":"white"}}
-    // https://kwinflat.ru/State/?cycle=7&num=5&ctrl=203&sjson={"trkpt":{"lat":52518611,"lon":13376111,"color":"yellow"}}
-    // http://localhost:100/State/?cycle=114&num=6&ctrl=207&sjson={"dht22":{"humi":87,"tempC":264}}   
-    // -------------------------------------------------------------------------------------------------------------------
-    //Serial.print("Из очереди: "); Serial.println(parm);
-    printTime(); 
-    //float Vbattf = getVbattf();
-    //Serial.println(Vbattf, 3);
+    // Serial.print("Из очереди: "); Serial.println(parm);
+    // printTime(); 
     HostQuery(parm);
   }
 }
@@ -131,14 +100,14 @@ void vHttps(void* pvParameters)
         // Обрабатываем каждое r-тое сообщение из b
         uint32_t a = oNVS.getCikl(nameHttps);
         //Serial.print("a = "); Serial.print(a); Serial.println("  "); 
-        int b = 3;
+        int b = 1; //3;
         int r = a % b;  // r = 1 (10 делится на 3 три раза, остаток 1)
         if (r==0) 
         {
           //Serial.print("a = "); Serial.print(a); Serial.print("  "); 
           //Serial.print("r = "); Serial.print(r); Serial.print("  "); 
-          Serial.print("vHttps: "); Serial.println(tBuffer);
-          //_vHttps(a);
+          //Serial.print("vHttps: "); Serial.println(tBuffer);
+          _vHttps(a);
         }
       }
       // Отмечаем завершение задачи для сторожевого таймера
@@ -223,16 +192,16 @@ int HostQuery(String parm)
     
     // делаем GET запрос
     int httpCode = http.GET();
-    Serial.print("httpCode= "); Serial.println(httpCode);
+    // Serial.print("httpCode= "); Serial.println(httpCode);
     // проверяем успешность запроса
     if (httpCode > 0) 
     {
       // выводим ответ сервера
       String payload = http.getString();
-      Serial.println("\n-------------------------------------------------------------------");
-      Serial.println(httpCode);
+      // Serial.println("\n-------------------------------------------------------------------");
+      // Serial.println(httpCode);
       Serial.println(payload);
-      Serial.println("-------------------------------------------------------------------");
+      // Serial.println("-------------------------------------------------------------------");
     }
     else 
     {
@@ -240,9 +209,6 @@ int HostQuery(String parm)
     }
     // освобождаем ресурсы микроконтроллера
     http.end();
-
-
-
 
   /*  
   NetworkClientSecure *client = new NetworkClientSecure;
