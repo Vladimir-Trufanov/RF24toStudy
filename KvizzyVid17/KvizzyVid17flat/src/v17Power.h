@@ -14,21 +14,57 @@
 // Получить значение напряжения источника питания схемы (Вольт)
 float getVbattf();
 
+bool istsoc=true;  // true - передавать температуру чипа, false - напряжение питания
+
 void vPower(void* pvParameters) 
 {
    for ( ;; )
    {
+      String jsonMess; String parm; String retMess;
+
       // Отмечаем начало нового цикла задачи
       oNVS.Start(namePower); 
 
-      // Выбираем значение напряжения источника питания схемы (Вольт) 
-      float Vbattf = getVbattf();
-      Serial.print("vPower: "); Serial.println(Vbattf, 3);
-      
+      if (istsoc)
+      {
+        // Выбираем значение напряжения источника питания схемы (Вольт) 
+        float Vbattf = getVbattf();
+        // Serial.print("vPower: "); Serial.println(Vbattf, 3);
+        // Округляем напряжение до 2 знаков после запятой
+        Vbattf=round(Vbattf * 100.0) / 100.0; 
+        // Отрезаем целое в сотых долях
+        int jvcc=(int)(Vbattf*100); // "333", напряжение батареи в сотых долях вольта - "Напряжение = 4.91 В"       
+        // Формируем и вкладываем в очередь сообщение о напряжении питания
+        // ?cycle=29825&num=8&ctrl=206&sjson={"vcc":{"power":332}} 
+        jsonMess="{\"vcc\":{\"power\":"+String(jvcc)+"}}"; 
+        parm="?cycle="+String(oNVS.getCikl(namePower))+"&num=8"+"&ctrl=206"+"&sjson="+jsonMess;
+        Serial.print("В очередь: "); Serial.println(parm);        
+        retMess=queMessa.Send(parm);
+        if (retMess!=tisOk) Serial.println(retMess); 
+        vTaskDelay(50/portTICK_PERIOD_MS);
+        istsoc=false;
+      }
+      else
+      {
+        // Формируем и вкладываем в очередь сообщение о температуре чипа
+        // ?cycle=29824&num=9&ctrl=206&sjson={"tsoc":{"tempC":85}}
+        float tempC = 85.12;
+        // Округляем напряжение до 0 знаков после запятой
+        tempC=round(tempC); 
+        // Отрезаем целое в сотых долях
+        int jtempC=(int)(tempC); 
+        jsonMess="{\"tsoc\":{\"tempC\":"+String(jtempC)+"}}"; 
+        parm="?cycle="+String(oNVS.getCikl(namePower))+"&num=8"+"&ctrl=206"+"&sjson="+jsonMess;
+        Serial.print("В очередь: "); Serial.println(parm);        
+        retMess=queMessa.Send(parm);
+        if (retMess!=tisOk) Serial.println(retMess); 
+        vTaskDelay(50/portTICK_PERIOD_MS);
+        istsoc=true;
+      }
       // Отмечаем завершение задачи для сторожевого таймера
       finPower = true;
       if (inumber == 3) MimicMCUhangEvent("vPower");   
-      vTaskDelay(5700/portTICK_PERIOD_MS);
+      vTaskDelay(5300/portTICK_PERIOD_MS);
       // Завершаем цикл задачи
       oNVS.End(namePower); 
    }
